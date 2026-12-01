@@ -1,6 +1,5 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../../core/models/booking_model.dart';
 import '../../../../../core/services/booking_service.dart';
@@ -8,11 +7,7 @@ import '../../../../../core/utils/currency_formatter.dart';
 import '../../../services/hotel_operations_store.dart';
 
 /// Modal Scanner Barcode / QR E-Tiket Tamu untuk Konfirmasi Check-In.
-/// Mendukung:
-/// 1. Kamera langsung perangkat dengan izin sistem (ImageSource.camera via image_picker).
-/// 2. Pemindaian interaktif viewfinder dengan animasi laser scan.
-/// 3. Deteksi e-tiket dari reservasi yang sudah lunas.
-/// 4. Input manual kode booking / tiket dengan validasi instan.
+/// Langsung membuka kamera live QR scanner + mendukung ketik manual kode booking.
 class FoBarcodeScannerModal extends StatefulWidget {
   final List<BookingModel> availableBookings;
   final ValueChanged<BookingModel>? onCheckInSuccess;
@@ -43,12 +38,14 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
   final TextEditingController _codeController = TextEditingController();
-  final ImagePicker _picker = ImagePicker();
+  final MobileScannerController _scannerController = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+  );
 
-  File? _capturedImage;
   bool _isProcessing = false;
   String? _errorMessage;
   bool _flashlightOn = false;
+  bool _hasScanned = false;
 
   @override
   void initState() {
@@ -63,53 +60,8 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
   void dispose() {
     _animController.dispose();
     _codeController.dispose();
+    _scannerController.dispose();
     super.dispose();
-  }
-
-  /// Buka kamera fisik perangkat langsung menggunakan ImagePicker
-  Future<void> _openDeviceCamera() async {
-    setState(() {
-      _errorMessage = null;
-    });
-    try {
-      final XFile? photo = await _picker.pickImage(
-        source: ImageSource.camera,
-        preferredCameraDevice: CameraDevice.rear,
-      );
-
-      if (photo != null) {
-        setState(() {
-          _capturedImage = File(photo.path);
-        });
-
-        // Simulasikan deteksi otomatis barcode/QR dari gambar yang diambil
-        _processDetectedCode(null);
-      }
-    } catch (e) {
-      setState(() {
-        _errorMessage = 'Gagal membuka kamera perangkat: $e. Pastikan izin kamera telah diberikan.';
-      });
-    }
-  }
-
-  /// Buka galeri untuk memilih foto tiket
-  Future<void> _openGallery() async {
-    setState(() {
-      _errorMessage = null;
-    });
-    try {
-      final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-      if (image != null) {
-        setState(() {
-          _capturedImage = File(image.path);
-        });
-        _processDetectedCode(null);
-      }
-    } catch (e) {
-      setState(() {
-        _errorMessage = 'Gagal mengakses galeri foto: $e';
-      });
-    }
   }
 
   /// Proses kode barcode/e-tiket yang terdeteksi
@@ -385,10 +337,11 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
               padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
-                  // Viewfinder Kamera Scanner
+                  // Viewfinder Kamera Live QR Scanner
                   Container(
                     width: double.infinity,
                     height: 250,
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: Colors.black,
                       borderRadius: BorderRadius.circular(20),
@@ -397,51 +350,35 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Gambar hasil jepretan kamera jika ada
-                        if (_capturedImage != null)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: Image.file(
-                              _capturedImage!,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        else
-                          // Background viewfinder simulasi kamera aktif
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
-                              gradient: RadialGradient(
-                                colors: [
-                                  const Color(0xFF00758F).withValues(alpha: 0.15),
-                                  Colors.black,
-                                ],
-                              ),
-                            ),
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.camera_alt_outlined,
-                                    size: 44,
-                                    color: Colors.white.withValues(alpha: 0.3),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Arahkan Barcode / QR Code E-Tiket Tamu ke Sini',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.white.withValues(alpha: 0.6),
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
+                        MobileScanner(
+                          controller: _scannerController,
+                          onDetect: (capture) {
+                            if (_hasScanned || _isProcessing) return;
+                            final barcodes = capture.barcodes;
+                            for (final barcode in barcodes) {
+                              final raw = barcode.rawValue?.trim();
+                              if (raw != null && raw.isNotEmpty) {
+                                _hasScanned = true;
+                                _codeController.text = raw;
+                                _processDetectedCode(raw);
+                                break;
+                              }
+                            }
+                          },
+                          errorBuilder: (context, error) => Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Text(
+                                'Kamera tidak tersedia atau izin ditolak.\nGunakan input kode manual di bawah.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                ),
                               ),
                             ),
                           ),
+                        ),
 
                         // Animated Scanning Line
                         AnimatedBuilder(
@@ -495,8 +432,11 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
                               _flashlightOn ? Icons.flash_on : Icons.flash_off,
                               color: _flashlightOn ? Colors.amber : Colors.white70,
                             ),
-                            onPressed: () {
-                              setState(() => _flashlightOn = !_flashlightOn);
+                            onPressed: () async {
+                              await _scannerController.toggleTorch();
+                              if (mounted) {
+                                setState(() => _flashlightOn = !_flashlightOn);
+                              }
                             },
                           ),
                         ),
@@ -512,56 +452,14 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
                     ),
                   ),
 
-                  const SizedBox(height: 14),
-
-                  // 2 Tombol Utama: Buka Kamera Fisik & Galeri
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: _openDeviceCamera,
-                          icon: const Icon(Icons.photo_camera_rounded, size: 18),
-                          label: const Text(
-                            'Buka Kamera',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF00C2FF),
-                            foregroundColor: const Color(0xFF003847),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _openGallery,
-                          icon: const Icon(Icons.image_outlined, size: 18, color: Colors.white70),
-                          label: const Text(
-                            'Pilih Galeri',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF475569)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 12),
+                  Text(
+                    'Arahkan kamera ke QR Code E-Tiket atau ketik kode di bawah',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: Colors.white.withValues(alpha: 0.7),
+                    ),
                   ),
 
                   if (_errorMessage != null) ...[

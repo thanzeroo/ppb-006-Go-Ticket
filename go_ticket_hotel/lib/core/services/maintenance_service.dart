@@ -78,9 +78,10 @@ class MaintenanceService {
           ? currentStaffId
           : 'MT-2025-001';
 
-      final rawRoom = ticket.roomId ?? ticket.roomNumber ?? '1';
-      final cleanRoom = rawRoom.replaceAll(RegExp(r'[^0-9]'), '');
-      final validRoomId = cleanRoom.isNotEmpty ? cleanRoom : '1';
+      final rawRoomId = (ticket.roomId != null && ticket.roomId!.trim().isNotEmpty)
+          ? ticket.roomId!.trim()
+          : (ticket.roomNumber ?? '1').trim();
+      final validRoomId = rawRoomId.isNotEmpty ? rawRoomId : '1';
 
       final row = {
         'id_kamar': validRoomId,

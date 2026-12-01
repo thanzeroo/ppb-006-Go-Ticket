@@ -86,7 +86,6 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
     final pricePerNight = booking.totalNights > 0
         ? (booking.totalAmount / booking.totalNights).round()
         : 500000;
-    String paymentMethod = 'Tunai di Resepsionis';
 
     showModalBottomSheet(
       context: context,
@@ -163,39 +162,6 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   const SizedBox(height: 14),
                   const Divider(height: 1),
                   const SizedBox(height: 14),
-
-                  // Info Tamu & Kamar Saat Ini
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFD),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          booking.customerName,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Kamar: ${booking.roomTypeName} (${booking.bookingCode})',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
-                        ),
-                        Text(
-                          'Check-Out Semula: ${currentCheckout.day}/${currentCheckout.month}/${currentCheckout.year}',
-                          style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
 
                   // Counter Input Tambah Malam
                   const Text(
@@ -325,42 +291,29 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Metode Pembayaran Tambahan
-                  const Text(
-                    'Metode Pembayaran',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
+                  // Metode Pembayaran: Tunai saja
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFD),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  DropdownButtonFormField<String>(
-                    initialValue: paymentMethod,
-                    isExpanded: true,
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'Tunai di Resepsionis',
-                        child: Text('Tunai di Resepsionis (Front Desk)'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'QRIS / E-Wallet',
-                        child: Text('QRIS / Dompet Digital'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Kartu Debit / Kredit',
-                        child: Text('Kartu Debit / Kredit EDC'),
-                      ),
-                    ],
-                    onChanged: (val) => setModalState(() => paymentMethod = val ?? paymentMethod),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: const Color(0xFFF8FAFD),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    child: Row(
+                      children: const [
+                        Icon(Icons.payments_outlined, size: 18, color: Color(0xFF007A87)),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Metode Pembayaran: Tunai',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -406,8 +359,7 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
   /// 2. MODAL CHECK-OUT LEBIH AWAL
   /// -------------------------------------------------------------------------
   void _showEarlyCheckoutModal(BookingModel booking) {
-    String reason = 'Urusan pekerjaan selesai lebih awal';
-    final reasonController = TextEditingController(text: reason);
+    final reasonController = TextEditingController();
 
     showModalBottomSheet(
       context: context,
@@ -492,14 +444,15 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   const SizedBox(height: 14),
 
                   const Text(
-                    'Alasan Check-out Lebih Awal',
+                    'Alasan',
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                   ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: reasonController,
+                    maxLines: 2,
                     decoration: InputDecoration(
-                      hintText: 'Tuliskan alasan tamu check-out lebih awal...',
+                      hintText: 'Masukkan alasan',
                       filled: true,
                       fillColor: const Color(0xFFF8FAFD),
                       border: OutlineInputBorder(
@@ -509,49 +462,20 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     ),
                   ),
-                  const SizedBox(height: 12),
-
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      _buildPresetChip('Pekerjaan selesai cepat', reasonController),
-                      _buildPresetChip('Perubahan tiket pesawat', reasonController),
-                      _buildPresetChip('Keperluan keluarga mendesak', reasonController),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFFDE68A)),
-                    ),
-                    child: Row(
-                      children: const [
-                        Icon(Icons.cleaning_services, size: 18, color: Color(0xFFD97706)),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Setelah proses ini, kamar akan otomatis diteruskan ke tim Kebersihan (Maintenance) untuk disanitasi.',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF92400E)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   const SizedBox(height: 20),
 
                   SizedBox(
                     width: double.infinity,
                     height: 46,
                     child: ElevatedButton(
-                      onPressed: () {
+                      onPressed: () async {
                         final roomNum = booking.roomTypeName.contains('10') ? '102' : '204';
                         final floorNum = roomNum.startsWith('2') ? 2 : 1;
                         final currentStaff = AuthService.instance.currentUser?.fullName ?? 'Staf FO';
+
+                        try {
+                          await BookingService.instance.checkOutGuest(booking.id);
+                        } catch (_) {}
 
                         HotelOperationsStore.instance.processCheckout(
                           bookingId: booking.id,
@@ -568,9 +492,10 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                           processedBy: currentStaff,
                         );
 
+                        if (!ctx.mounted) return;
                         Navigator.pop(ctx);
                         _showActionSnackbar(
-                          'Check-out lebih awal ${booking.customerName} selesai. Kamar diteruskan ke tim kebersihan.',
+                          'Check-out lebih awal ${booking.customerName} selesai.',
                         );
                         _loadData();
                       },
@@ -826,21 +751,6 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildPresetChip(String text, TextEditingController controller) {
-    return InkWell(
-      onTap: () => controller.text = text,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFCBD5E1)),
-        ),
-        child: Text(text, style: const TextStyle(fontSize: 10.5, color: Color(0xFF475569))),
       ),
     );
   }

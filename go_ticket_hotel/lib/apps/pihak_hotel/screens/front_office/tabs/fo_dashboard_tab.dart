@@ -11,6 +11,7 @@ import '../../../../../core/services/auth_service.dart';
 import '../../../../../core/services/booking_service.dart';
 import '../../../../../core/services/hotel_service.dart';
 import '../../../../../core/services/maintenance_service.dart';
+import '../../../services/hotel_operations_store.dart';
 import '../widgets/fo_barcode_scanner_modal.dart';
 
 /// Tab 1: Overview Dashboard Front Office (100% Dinamis dari Database)
@@ -653,9 +654,24 @@ class _FoDashboardTabState extends State<FoDashboardTab> {
                                           userHotelId.isNotEmpty)
                                       ? userHotelId
                                       : '1';
+                                  final rawRoom = roomCtrl.text.trim();
+                                  String? matchedRoomId;
+                                  if (rawRoom.isNotEmpty) {
+                                    for (final r in _rooms) {
+                                      if (r.roomNumber.toLowerCase() == rawRoom.toLowerCase() ||
+                                          r.id.toLowerCase() == rawRoom.toLowerCase()) {
+                                        matchedRoomId = r.id;
+                                        break;
+                                      }
+                                    }
+                                  }
+                                  if (matchedRoomId == null && _rooms.isNotEmpty) {
+                                    matchedRoomId = _rooms.first.id;
+                                  }
                                   final ticket = MaintenanceTicketModel(
                                     id: 'MTC-${DateTime.now().millisecondsSinceEpoch}',
                                     hotelId: hotelId,
+                                    roomId: matchedRoomId,
                                     roomNumber: room.isNotEmpty ? room : 'Umum',
                                     title: room.isNotEmpty
                                         ? 'Permintaan FO - Kamar $room'
@@ -672,6 +688,8 @@ class _FoDashboardTabState extends State<FoDashboardTab> {
                                         'Front Office',
                                     createdAt: DateTime.now(),
                                   );
+                                  HotelOperationsStore.instance
+                                      .addDamageTicket(ticket);
                                   await MaintenanceService.instance
                                       .createTicket(ticket);
                                   if (!ctx.mounted) return;

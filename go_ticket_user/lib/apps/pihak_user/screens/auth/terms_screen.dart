@@ -14,7 +14,7 @@ class TermsScreen extends StatefulWidget {
 }
 
 class _TermsScreenState extends State<TermsScreen> {
-  bool _agree = true;
+  bool _agree = false;
 
   static const _terms = [
     ['Check-in dan Check-out',

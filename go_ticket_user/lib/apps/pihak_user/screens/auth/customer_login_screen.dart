@@ -608,7 +608,7 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
               borderRadius: BorderRadius.circular(4),
             ),
             side: const BorderSide(color: Color(0xFF00C7F2), width: 1.5),
-            onChanged: (val) => setState(() => _agreeTerms = val ?? false),
+            onChanged: (_) => _openTerms(),
           ),
         ),
         const SizedBox(width: 8),

@@ -121,27 +121,44 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
 
   List<CheckoutRecord> get _allRealHistory {
     final storeHistory = HotelOperationsStore.instance.checkoutHistory;
-    final seenBookingIds = storeHistory.map((e) => e.bookingId).toSet();
-    final combined = <CheckoutRecord>[...storeHistory];
+    final seenBookingIds = <String>{};
+    final seenBookingCodes = <String>{};
+    final combined = <CheckoutRecord>[];
+
+    for (final rec in storeHistory) {
+      if (seenBookingIds.contains(rec.bookingId) ||
+          (rec.bookingCode.isNotEmpty &&
+              seenBookingCodes.contains(rec.bookingCode))) {
+        continue;
+      }
+      seenBookingIds.add(rec.bookingId);
+      if (rec.bookingCode.isNotEmpty) seenBookingCodes.add(rec.bookingCode);
+      combined.add(rec);
+    }
 
     for (final b in _checkedOutDb) {
-      if (!seenBookingIds.contains(b.id)) {
-        combined.add(CheckoutRecord(
-          id: 'db-${b.id}',
-          bookingId: b.id,
-          bookingCode: b.bookingCode,
-          guestName: b.customerName,
-          guestPhone: b.customerPhone,
-          roomNumber: b.roomTypeName,
-          floorNumber: 1,
-          roomTypeName: b.roomTypeName,
-          checkInDate: b.checkInDate,
-          scheduledCheckOutDate: b.checkOutDate,
-          actualCheckOutDate: b.checkOutDate,
-          type: CheckoutType.normal,
-          processedBy: 'Front Office',
-        ));
+      if (seenBookingIds.contains(b.id) ||
+          (b.bookingCode.isNotEmpty &&
+              seenBookingCodes.contains(b.bookingCode))) {
+        continue;
       }
+      seenBookingIds.add(b.id);
+      if (b.bookingCode.isNotEmpty) seenBookingCodes.add(b.bookingCode);
+      combined.add(CheckoutRecord(
+        id: 'db-${b.id}',
+        bookingId: b.id,
+        bookingCode: b.bookingCode,
+        guestName: b.customerName,
+        guestPhone: b.customerPhone,
+        roomNumber: b.roomTypeName,
+        floorNumber: 1,
+        roomTypeName: b.roomTypeName,
+        checkInDate: b.checkInDate,
+        scheduledCheckOutDate: b.checkOutDate,
+        actualCheckOutDate: b.checkOutDate,
+        type: CheckoutType.normal,
+        processedBy: 'Front Office',
+      ));
     }
     return combined;
   }
@@ -593,39 +610,6 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFDC2626)),
               ),
             ],
-
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'Petugas: ${rec.processedBy}',
-                    style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Icon(Icons.cleaning_services, size: 12, color: Color(0xFF0284C7)),
-                      SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          'Ke Housekeeping',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF0284C7)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
       ),
