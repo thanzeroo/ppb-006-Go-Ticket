@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 /// Model ringkas tipe kamar, tingkat okupansi, dan tarif untuk Administrator Hotel.
 class RoomTypeData {
+  final String? id;
   final String badge;
   final String? secondaryBadge;
   final String name;
@@ -26,6 +27,7 @@ class RoomTypeData {
   final String imageUrl;
 
   const RoomTypeData({
+    this.id,
     required this.badge,
     this.secondaryBadge,
     required this.name,
@@ -87,6 +89,7 @@ class TransactionData {
   final String code;
   final String method;
   final String time;
+  final DateTime? date;
 
   const TransactionData({
     required this.name,
@@ -95,5 +98,6 @@ class TransactionData {
     required this.code,
     required this.method,
     required this.time,
+    this.date,
   });
 }

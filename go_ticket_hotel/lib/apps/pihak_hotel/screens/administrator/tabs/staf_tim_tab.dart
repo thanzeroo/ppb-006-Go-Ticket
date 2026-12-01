@@ -27,29 +27,40 @@ class StafTimTab extends StatefulWidget {
 class _StafTimTabState extends State<StafTimTab> {
   // 0: Semua, 1: Administrator, 2: Maintenance, 3: Staf
   int _roleFilterIndex = 0;
+  // 0: Semua Shift, 1: Pagi (07:00-15:00), 2: Siang (15:00-23:00), 3: Malam (23:00-07:00)
+  int _shiftFilterIndex = 0;
   int _currentPage = 1;
 
   List<StaffData> get _filteredStaff {
+    Iterable<StaffData> list = widget.staff;
     switch (_roleFilterIndex) {
       case 1:
-        return widget.staff
-            .where((s) => s.role.toLowerCase().contains('admin'))
-            .toList();
+        list = list.where((s) => s.role.toLowerCase().contains('admin'));
+        break;
       case 2:
-        return widget.staff
-            .where((s) =>
-                s.role.toLowerCase().contains('maint') ||
-                s.role.toLowerCase().contains('housekeeping'))
-            .toList();
+        list = list.where((s) =>
+            s.role.toLowerCase().contains('maint') ||
+            s.role.toLowerCase().contains('housekeeping'));
+        break;
       case 3:
-        return widget.staff
-            .where((s) =>
-                s.role.toLowerCase().contains('staf') ||
-                s.role.toLowerCase().contains('front'))
-            .toList();
-      default:
-        return widget.staff;
+        list = list.where((s) =>
+            s.role.toLowerCase().contains('staf') ||
+            s.role.toLowerCase().contains('front'));
+        break;
     }
+
+    if (_shiftFilterIndex == 1) {
+      list = list.where((s) => (s.shift ?? '').toLowerCase().contains('pagi'));
+    } else if (_shiftFilterIndex == 2) {
+      list = list.where((s) {
+        final sh = (s.shift ?? '').toLowerCase();
+        return sh.contains('siang') || sh.contains('sore');
+      });
+    } else if (_shiftFilterIndex == 3) {
+      list = list.where((s) => (s.shift ?? '').toLowerCase().contains('malam'));
+    }
+
+    return list.toList();
   }
 
   int get _adminCount => widget.staff
@@ -201,6 +212,21 @@ class _StafTimTabState extends State<StafTimTab> {
           ),
         ),
 
+        const SizedBox(height: 8),
+
+        // Shift Filter Tabs (Sesuai Jam Shift)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildShiftFilterChip(0, 'Semua Shift'),
+              _buildShiftFilterChip(1, 'Pagi 07:00–15:00 ($_pagiCount)'),
+              _buildShiftFilterChip(2, 'Siang 15:00–23:00 ($_siangCount)'),
+              _buildShiftFilterChip(3, 'Malam 23:00–07:00 ($_malamCount)'),
+            ],
+          ),
+        ),
+
         const SizedBox(height: 14),
 
         if (filtered.isEmpty)
@@ -343,6 +369,46 @@ class _StafTimTabState extends State<StafTimTab> {
             fontWeight: FontWeight.w700,
             color: sel ? Colors.white : const Color(0xFF475569),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShiftFilterChip(int index, String label) {
+    final sel = _shiftFilterIndex == index;
+    return GestureDetector(
+      onTap: () => setState(() {
+        _shiftFilterIndex = index;
+        _currentPage = 1;
+      }),
+      child: Container(
+        margin: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: sel ? const Color(0xFFE0F4FB) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: sel ? cDarkActive : adminCardBorder,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.schedule_rounded,
+              size: 13,
+              color: sel ? cDarkActive : const Color(0xFF64748B),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                color: sel ? cDarkActive : const Color(0xFF475569),
+              ),
+            ),
+          ],
         ),
       ),
     );

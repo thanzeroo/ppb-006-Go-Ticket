@@ -58,11 +58,13 @@ class _AdministratorDashboardScreenState
       // 1. Load Rooms
       final roomsRes = await HotelService.instance.getRoomsByHotel(hotelId);
       final mappedRooms = roomsRes.map((r) {
+        final unitCount = r.totalUnits > 0 ? r.totalUnits : 1;
         return RoomTypeData(
+          id: r.id,
           badge: r.typeName,
           name: r.typeName,
           sub: 'Maks. ${r.maxGuests} Tamu • ${r.areaM2?.toInt() ?? 24} m² • ${r.bedType ?? "King Bed"}',
-          totalUnit: 1,
+          totalUnit: unitCount,
           terjual: r.status == RoomStatus.occupied ? 1 : 0,
           occupancy: r.status == RoomStatus.occupied ? 100 : 0,
           weekdayPrice: CurrencyFormatter.toRupiah(r.pricePerNight),
@@ -193,6 +195,7 @@ class _AdministratorDashboardScreenState
           code: b.bookingCode,
           method: b.paymentMethod ?? 'Online Payment',
           time: '${b.checkInDate.day}/${b.checkInDate.month}/${b.checkInDate.year}',
+          date: b.createdAt ?? b.checkInDate,
         );
       }).toList();
 
@@ -336,6 +339,7 @@ class _AdministratorDashboardScreenState
               ),
             ),
           ),
+          const Spacer(),
           const SizedBox(width: 8),
           // Tombol Logout (Hanya Icon)
           Tooltip(

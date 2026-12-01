@@ -63,10 +63,6 @@ class _DashboardTabState extends State<DashboardTab> {
   void _recomputeMetrics() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final monthStart = DateTime(now.year, now.month, 1);
-    final rawWeekStart = today.subtract(Duration(days: now.weekday - 1));
-    final weekStartInMonth =
-        rawWeekStart.isBefore(monthStart) ? monthStart : rawWeekStart;
 
     final raw = _rawBookings;
     double rev = 0;
@@ -84,7 +80,8 @@ class _DashboardTabState extends State<DashboardTab> {
         if (_selectedPeriodIndex == 0) {
           match = day == today;
         } else if (_selectedPeriodIndex == 1) {
-          match = !day.isBefore(weekStartInMonth) && !day.isAfter(today);
+          final diff = today.difference(day).inDays;
+          match = diff <= 7 && diff >= 0;
         } else if (_selectedPeriodIndex == 2) {
           match = day.year == now.year && day.month == now.month;
         } else if (_selectedPeriodIndex == 3) {

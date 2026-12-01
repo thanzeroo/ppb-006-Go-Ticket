@@ -15,14 +15,125 @@ class KeuanganTab extends StatefulWidget {
 }
 
 class _KeuanganTabState extends State<KeuanganTab> {
-  int _periodIndex = 0;
+  int _periodIndex = 0; // 0: Hari Ini, 1: Minggu Ini, 2: Bulan Ini, 3: Tahun, 4: Kustom
+  int _selectedYear = DateTime.now().year;
+  DateTimeRange? _customDateRange;
   int _currentPage = 1;
-  final _periods = ['Semua', '7 Hari', 'Bulan Ini', 'Kustom'];
+  final _periods = ['Hari Ini', 'Minggu Ini', 'Bulan Ini', 'Tahun', 'Kustom'];
+
+  DateTime? _parseTxDate(TransactionData tx) {
+    if (tx.date != null) return tx.date!.toLocal();
+    final parts = tx.time.split('/');
+    if (parts.length == 3) {
+      final d = int.tryParse(parts[0]);
+      final m = int.tryParse(parts[1]);
+      final y = int.tryParse(parts[2]);
+      if (d != null && m != null && y != null) {
+        return DateTime(y, m, d);
+      }
+    }
+    return null;
+  }
+
+  List<TransactionData> get _filteredTransactions {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return widget.transactions.where((tx) {
+      final parsed = _parseTxDate(tx);
+      if (parsed == null) return _periodIndex == 3 && _selectedYear == now.year;
+      final day = DateTime(parsed.year, parsed.month, parsed.day);
+
+      switch (_periodIndex) {
+        case 0: // Hari Ini
+          return day == today;
+        case 1: // Minggu Ini (7 hari terakhir)
+          final diff = today.difference(day).inDays;
+          return diff >= 0 && diff <= 7;
+        case 2: // Bulan Ini
+          return day.year == now.year && day.month == now.month;
+        case 3: // Tahun
+          return day.year == _selectedYear;
+        case 4: // Kustom
+          if (_customDateRange == null) return true;
+          final start = DateTime(_customDateRange!.start.year,
+              _customDateRange!.start.month, _customDateRange!.start.day);
+          final end = DateTime(_customDateRange!.end.year,
+              _customDateRange!.end.month, _customDateRange!.end.day);
+          return !day.isBefore(start) && !day.isAfter(end);
+        default:
+          return true;
+      }
+    }).toList();
+  }
+
+  Future<void> _pickYear() async {
+    final currentYear = DateTime.now().year;
+    final years = List.generate(5, (i) => currentYear - 2 + i);
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Pilih Tahun',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        children: years
+            .map(
+              (y) => SimpleDialogOption(
+                onPressed: () => Navigator.pop(ctx, y),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('$y',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight:
+                              y == _selectedYear ? FontWeight.w800 : FontWeight.w500,
+                          color: y == _selectedYear
+                              ? cDarkActive
+                              : const Color(0xFF0F172A),
+                        )),
+                    if (y == _selectedYear)
+                      const Icon(Icons.check, size: 18, color: cDarkActive),
+                  ],
+                ),
+              ),
+            )
+            .toList(),
+      ),
+    );
+    if (chosen != null) {
+      setState(() {
+        _selectedYear = chosen;
+        _periodIndex = 3;
+        _currentPage = 1;
+      });
+    }
+  }
+
+  Future<void> _pickCustomRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2024),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      initialDateRange: _customDateRange ??
+          DateTimeRange(
+            start: now.subtract(const Duration(days: 6)),
+            end: now,
+          ),
+    );
+    if (picked != null) {
+      setState(() {
+        _customDateRange = picked;
+        _periodIndex = 4;
+        _currentPage = 1;
+      });
+    }
+  }
 
   // ── Hitung total dari amount string '+Rp x.xxx.xxx' ─────────────────────
   double get _grossTotal {
     double total = 0;
-    for (final tx in widget.transactions) {
+    for (final tx in _filteredTransactions) {
       final raw = tx.amount
           .replaceAll(RegExp(r'[^0-9]'), '');
       total += double.tryParse(raw) ?? 0;
@@ -45,10 +156,11 @@ class _KeuanganTabState extends State<KeuanganTab> {
 
   @override
   Widget build(BuildContext context) {
+    final filtered = _filteredTransactions;
     final gross = _grossTotal;
     final net = _netTotal;
     final commission = _commission;
-    final txCount = widget.transactions.length;
+    final txCount = filtered.length;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -71,8 +183,27 @@ class _KeuanganTabState extends State<KeuanganTab> {
           child: Row(
             children: List.generate(_periods.length, (i) {
               final sel = _periodIndex == i;
+              String label = _periods[i];
+              if (i == 3) {
+                label = 'Tahun $_selectedYear';
+              } else if (i == 4 && _customDateRange != null) {
+                final s = _customDateRange!.start;
+                final e = _customDateRange!.end;
+                label = '${s.day}/${s.month} - ${e.day}/${e.month}';
+              }
               return GestureDetector(
-                onTap: () => setState(() => _periodIndex = i),
+                onTap: () {
+                  if (i == 3) {
+                    _pickYear();
+                  } else if (i == 4) {
+                    _pickCustomRange();
+                  } else {
+                    setState(() {
+                      _periodIndex = i;
+                      _currentPage = 1;
+                    });
+                  }
+                },
                 child: Container(
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(
@@ -84,7 +215,7 @@ class _KeuanganTabState extends State<KeuanganTab> {
                         color: sel ? cDarkActive : adminCardBorder),
                   ),
                   child: Text(
-                    _periods[i],
+                    label,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -267,10 +398,10 @@ class _KeuanganTabState extends State<KeuanganTab> {
                 const SizedBox(height: 12),
                 Builder(
                   builder: (ctx) {
-                    final total = widget.transactions.length;
+                    final total = filtered.length;
                     final maxPage = (total / 10).ceil();
                     final safePage = _currentPage.clamp(1, maxPage > 0 ? maxPage : 1);
-                    final pagedTx = paginateList(widget.transactions, safePage, pageSize: 10);
+                    final pagedTx = paginateList(filtered, safePage, pageSize: 10);
 
                     return Column(
                       children: [

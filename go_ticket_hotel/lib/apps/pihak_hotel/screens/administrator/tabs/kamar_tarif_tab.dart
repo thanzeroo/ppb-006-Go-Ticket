@@ -341,6 +341,7 @@ class _KamarTarifTabState extends State<KamarTarifTab> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => EditRoomTypeScreen(
+                            roomId: room.id,
                             roomName: room.name,
                             category: room.badge,
                             initialImageUrl: room.imageUrl,

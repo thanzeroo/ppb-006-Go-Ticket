@@ -31,17 +31,21 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
   static const Color _bg = Color(0xFFF6F8FB);
   static const Color _cardBorder = Color(0xFFE5E9F0);
 
-  int _selectedTab = 0; // 0: Spesifikasi & Kapasitas, 1: Tarif & Kuota
-  bool _isLive = true;
-  bool _extraBed = true;
-  bool _surgePricing = true;
   int _cancellationPolicy = 0; // 0: Fleksibel H-2, 1: Non-Refundable
   bool _isSaving = false;
+
+  String? _resolvedRoomId;
+  int? _resolvedHotelId;
 
   late TextEditingController _nameController;
   late TextEditingController _weekdayPriceController;
   late TextEditingController _weekendPriceController;
   late TextEditingController _depositController;
+  late TextEditingController _areaController;
+  late TextEditingController _bedTypeController;
+  late TextEditingController _bathroomController;
+  int _adultCapacity = 2;
+  int _childCapacity = 1;
   String _selectedCategory = 'Suite Mewah (Luxury Suite)';
 
   final ImagePicker _picker = ImagePicker();
@@ -69,34 +73,19 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
   ];
   late Set<String> _selectedFacilities;
 
-  final List<Map<String, dynamic>> _roomsFloor2 = [
-    {'num': '#201', 'active': true},
-    {'num': '#202', 'active': true},
-    {'num': '#203', 'active': true},
-    {'num': '#204', 'active': true},
-  ];
-
-  final List<Map<String, dynamic>> _roomsFloor3 = [
-    {'num': '#301', 'active': true},
-    {'num': '#302', 'active': true},
-    {'num': '#303', 'active': true},
-    {'num': '#304', 'active': true},
-  ];
-
-  final List<Map<String, dynamic>> _roomsFloor4 = [
-    {'num': '#401', 'active': true},
-    {'num': '#402', 'active': true},
-    {'num': '#403', 'active': true},
-    {'num': '#404', 'active': true},
-  ];
+  List<Map<String, dynamic>> _physicalRooms = [];
 
   @override
   void initState() {
     super.initState();
+    _resolvedRoomId = widget.roomId;
     _nameController = TextEditingController(text: widget.roomName);
     _weekdayPriceController = TextEditingController(text: 'Rp 1.450.000');
     _weekendPriceController = TextEditingController(text: 'Rp 1.750.000');
     _depositController = TextEditingController(text: 'Rp 300.000');
+    _areaController = TextEditingController(text: '24');
+    _bedTypeController = TextEditingController(text: '1 King Bed');
+    _bathroomController = TextEditingController(text: '1 Bathtub');
 
     if (!_categories.contains(widget.category)) {
       _categories.insert(0, widget.category);
@@ -104,7 +93,7 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
     _selectedCategory = widget.category;
     _selectedFacilities = Set.from(_facilities);
 
-    // Initial single photo (tanpa galeri multi-foto dummy)
+    // Initial single photo (minimal & maksimal 1 foto kamar)
     if (widget.initialImageUrl != null && widget.initialImageUrl!.isNotEmpty) {
       _galleryPhotos.add(RoomPhotoItem(url: widget.initialImageUrl!, label: 'Foto Kamar'));
     }
@@ -118,6 +107,9 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
     _weekdayPriceController.dispose();
     _weekendPriceController.dispose();
     _depositController.dispose();
+    _areaController.dispose();
+    _bedTypeController.dispose();
+    _bathroomController.dispose();
     super.dispose();
   }
 
@@ -127,17 +119,38 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
     try {
       Map<String, dynamic>? data;
       if (widget.roomId != null && widget.roomId!.isNotEmpty) {
-        final res = await sb.table(SupabaseConfig.tableTipeKamar)?.select().eq('id_tipe_kamar', widget.roomId!).maybeSingle();
+        final res = await sb
+            .table(SupabaseConfig.tableTipeKamar)
+            ?.select('*, kamar(*)')
+            .eq('id_tipe_kamar', widget.roomId!)
+            .maybeSingle();
         if (res != null) data = Map<String, dynamic>.from(res);
       } else {
-        final res = await sb.table(SupabaseConfig.tableTipeKamar)?.select().eq('nama_tipe', widget.roomName).maybeSingle();
+        final res = await sb
+            .table(SupabaseConfig.tableTipeKamar)
+            ?.select('*, kamar(*)')
+            .eq('nama_tipe', widget.roomName)
+            .maybeSingle();
         if (res != null) data = Map<String, dynamic>.from(res);
       }
 
       if (data != null && mounted) {
         setState(() {
-          if (data!['nama_tipe'] != null) {
+          _resolvedRoomId = data!['id_tipe_kamar']?.toString() ?? _resolvedRoomId;
+          _resolvedHotelId = (data['id_penginapan'] as num?)?.toInt();
+
+          if (data['nama_tipe'] != null) {
             _nameController.text = data['nama_tipe'].toString();
+          }
+          if (data['luas_m2'] != null) {
+            _areaController.text = (data['luas_m2'] as num).toInt().toString();
+          }
+          if (data['tipe_bed'] != null && data['tipe_bed'].toString().isNotEmpty) {
+            _bedTypeController.text = data['tipe_bed'].toString();
+          }
+          if (data['kapasitas_tamu'] != null) {
+            final cap = (data['kapasitas_tamu'] as num).toInt();
+            _adultCapacity = cap > 0 ? cap : 2;
           }
           if (data['harga_dasar'] != null) {
             final hg = (data['harga_dasar'] as num).toInt();
@@ -147,6 +160,31 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
             final hg = (data['harga_weekend'] as num).toInt();
             _weekendPriceController.text = 'Rp ${_formatRupiah(hg)}';
           }
+
+          final rawFas = data['fasilitas_kamar']?.toString() ?? '';
+          if (rawFas.trim().isNotEmpty) {
+            final parsedFas = rawFas
+                .split(',')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
+            if (parsedFas.isNotEmpty) {
+              for (final f in parsedFas) {
+                if (!_facilities.contains(f)) _facilities.add(f);
+              }
+              _selectedFacilities = parsedFas.toSet();
+            }
+          }
+
+          final rawKamar = data['kamar'];
+          if (rawKamar is List) {
+            _physicalRooms = rawKamar
+                .map((e) => Map<String, dynamic>.from(e as Map))
+                .toList()
+              ..sort((a, b) => (a['nomor_kamar']?.toString() ?? '')
+                  .compareTo(b['nomor_kamar']?.toString() ?? ''));
+          }
+
           final mainImg = data['main_image_url'] ?? data['image'];
           if (mainImg != null && mainImg.toString().isNotEmpty) {
             _galleryPhotos
@@ -268,12 +306,133 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
     });
   }
 
+  Future<void> _addPhysicalRoomDialog() async {
+    final numController = TextEditingController();
+    final floorController = TextEditingController(text: '2');
+    final added = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Tambah Kamar Fisik',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: numController,
+              decoration: const InputDecoration(
+                labelText: 'Nomor Kamar (misal: 205)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: floorController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Lantai (misal: 2)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: _teal),
+            child: const Text('Tambah', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (added != true) return;
+    final roomNum = numController.text.trim();
+    final floor = floorController.text.trim().isEmpty ? '1' : floorController.text.trim();
+    if (roomNum.isEmpty) return;
+
+    final typeId = _resolvedRoomId ?? widget.roomId ?? '';
+    final idKamar = '${typeId.isNotEmpty ? typeId : "room"}_${DateTime.now().millisecondsSinceEpoch}_$roomNum';
+    final newRow = {
+      'id_kamar': idKamar,
+      'id_tipe_kamar': typeId,
+      'id_penginapan': _resolvedHotelId ?? 1,
+      'nomor_kamar': roomNum,
+      'lantai': floor,
+      'status_kamar': 'Tersedia',
+    };
+
+    try {
+      final sb = SupabaseService.instance;
+      if (sb.isReady && typeId.isNotEmpty) {
+        await sb.table(SupabaseConfig.tableKamar)?.insert(newRow);
+        await sb
+            .table(SupabaseConfig.tableTipeKamar)
+            ?.update({'total_unit': _physicalRooms.length + 1}).eq(
+                'id_tipe_kamar', typeId);
+      }
+      if (!mounted) return;
+      setState(() {
+        _physicalRooms.add(newRow);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menambah kamar: $e'),
+          backgroundColor: const Color(0xFFEF4444),
+        ),
+      );
+    }
+  }
+
+  Future<void> _deletePhysicalRoom(Map<String, dynamic> room) async {
+    final idKamar = room['id_kamar']?.toString() ?? '';
+    final typeId = _resolvedRoomId ?? widget.roomId ?? '';
+    try {
+      final sb = SupabaseService.instance;
+      if (sb.isReady && idKamar.isNotEmpty) {
+        await sb.table(SupabaseConfig.tableKamar)?.delete().eq('id_kamar', idKamar);
+        if (typeId.isNotEmpty) {
+          final nextCount = (_physicalRooms.length - 1).clamp(0, 9999);
+          await sb
+              .table(SupabaseConfig.tableTipeKamar)
+              ?.update({'total_unit': nextCount}).eq('id_tipe_kamar', typeId);
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _physicalRooms.removeWhere((r) => r['id_kamar'] == room['id_kamar']);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menghapus kamar: $e'),
+          backgroundColor: const Color(0xFFEF4444),
+        ),
+      );
+    }
+  }
+
   Future<void> _submitUpdateRoom() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Nama tipe kamar wajib diisi'),
+          backgroundColor: Color(0xFFEF4444),
+        ),
+      );
+      return;
+    }
+
+    if (_galleryPhotos.length != 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Wajib menambahkan tepat 1 foto kamar'),
           backgroundColor: Color(0xFFEF4444),
         ),
       );
@@ -289,6 +448,12 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
       final weekdayPrice = double.tryParse(rawWeekday) ?? 500000.0;
       final weekendPrice =
           double.tryParse(rawWeekend) ?? (weekdayPrice * 1.15);
+      final areaM2 = double.tryParse(
+              _areaController.text.replaceAll(RegExp(r'[^0-9.]'), '')) ??
+          24.0;
+      final bedType = _bedTypeController.text.trim().isEmpty
+          ? '1 King Bed'
+          : _bedTypeController.text.trim();
 
       // Upload local photo files to Supabase Storage if any
       for (int i = 0; i < _galleryPhotos.length; i++) {
@@ -296,7 +461,7 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
         if (item.file != null && (item.url == null || item.url!.isEmpty)) {
           final uploadedUrl = await HotelImageUploadService.instance.uploadFile(
             item.file!,
-            prefix: 'room_type_${widget.roomId ?? "room"}',
+            prefix: 'room_type_${_resolvedRoomId ?? widget.roomId ?? "room"}',
           );
           if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
             _galleryPhotos[i] = RoomPhotoItem(
@@ -317,6 +482,11 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
           'nama_tipe': name,
           'harga_dasar': weekdayPrice,
           'harga_weekend': weekendPrice,
+          'luas_m2': areaM2,
+          'tipe_bed': bedType,
+          'kapasitas_tamu': _adultCapacity,
+          'total_unit': _physicalRooms.isNotEmpty ? _physicalRooms.length : 1,
+          'fasilitas_kamar': _selectedFacilities.join(', '),
         };
         if (coverUrl != null && coverUrl.isNotEmpty) {
           updateData['main_image_url'] = coverUrl;
@@ -326,8 +496,9 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
           updateData['image_urls'] = allUrls;
         }
 
-        if (widget.roomId != null && widget.roomId!.isNotEmpty) {
-          await sb.table(SupabaseConfig.tableTipeKamar)?.update(updateData).eq('id_tipe_kamar', widget.roomId!);
+        final targetId = _resolvedRoomId ?? widget.roomId;
+        if (targetId != null && targetId.isNotEmpty) {
+          await sb.table(SupabaseConfig.tableTipeKamar)?.update(updateData).eq('id_tipe_kamar', targetId);
         } else {
           await sb.table(SupabaseConfig.tableTipeKamar)?.update(updateData).eq('nama_tipe', widget.roomName);
         }
@@ -409,14 +580,6 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
-                  const SizedBox(height: 12),
-                  // Aktif Live Card
-                  _buildLiveStatusCard(),
-
-                  const SizedBox(height: 16),
-                  // Sub-tab switcher
-                  _buildTabSwitcher(),
-
                   const SizedBox(height: 16),
                   // Section 1: Informasi Dasar & Spesifikasi Fisik
                   _buildBasicInfoSection(),
@@ -509,249 +672,6 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
     );
   }
 
-  Widget _buildLiveStatusCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE0F7FA),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.wifi_tethering, color: Color(0xFF007A87), size: 20),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Flexible(
-                          child: Text(
-                            'Aktif Live',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE0F2FE),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Text(
-                              'Aktif',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF0284C7),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Tampilkan kamar ini dalam hasil pencarian Go Ticket',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                    ),
-                  ],
-                ),
-              ),
-              Switch(
-                value: _isLive,
-                onChanged: (val) => setState(() => _isLive = val),
-                activeThumbColor: Colors.white,
-                activeTrackColor: const Color(0xFF007A87),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Okupansi Rtn', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                    const SizedBox(height: 2),
-                    const Text(
-                      '88%',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF007A87)),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: const [
-                        Icon(Icons.arrow_upward, size: 10, color: Color(0xFF16A34A)),
-                        Flexible(
-                          child: Text(
-                            '+6% vs bln lalu',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 9, color: Color(0xFF16A34A), fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Container(width: 1, height: 40, color: const Color(0xFFE2E8F0)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text('Reservasi Aktif', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                    SizedBox(height: 2),
-                    Text(
-                      '14 Booking',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
-                    ),
-                    SizedBox(height: 2),
-                    Text('Check-in 7 hari ke dlm', style: TextStyle(fontSize: 9, color: Color(0xFF64748B))),
-                  ],
-                ),
-              ),
-              Container(width: 1, height: 40, color: const Color(0xFFE2E8F0)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text('Rating Tamu', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-                    SizedBox(height: 2),
-                    Text(
-                      '4.9 / 5.0',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
-                    ),
-                    SizedBox(height: 2),
-                    Text('⭐ 128 Ulasan', style: TextStyle(fontSize: 9, color: Color(0xFFD97706), fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabSwitcher() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _selectedTab = 0),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: _selectedTab == 0 ? _teal : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.tune,
-                      size: 15,
-                      color: _selectedTab == 0 ? Colors.white : const Color(0xFF475569),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        '1. Spesifikasi',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: _selectedTab == 0 ? Colors.white : const Color(0xFF475569),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _selectedTab = 1),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: _selectedTab == 1 ? _teal : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.receipt_long_outlined,
-                      size: 15,
-                      color: _selectedTab == 1 ? Colors.white : const Color(0xFF475569),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        '2. Tarif & Kuota',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: _selectedTab == 1 ? Colors.white : const Color(0xFF475569),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBasicInfoSection() {
     return _buildSectionContainer(
       icon: Icons.hotel,
@@ -830,37 +750,38 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
           ),
 
           const SizedBox(height: 14),
-          // 3 Column specs boxes
+          // 3 Column editable specs boxes
           Row(
             children: [
               Expanded(
-                child: _buildSpecBox(
+                child: _buildEditableSpecBox(
                   icon: Icons.square_foot,
-                  title: 'Luas Kamar',
-                  value: '52 m²',
+                  title: 'Luas Kamar (m²)',
+                  controller: _areaController,
+                  keyboardType: TextInputType.number,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _buildSpecBox(
+                child: _buildEditableSpecBox(
                   icon: Icons.bed,
                   title: 'Tipe Ranjang',
-                  value: '1 Super King',
+                  controller: _bedTypeController,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _buildSpecBox(
+                child: _buildEditableSpecBox(
                   icon: Icons.bathtub,
                   title: 'Kamar Mandi',
-                  value: '1 Bathtub',
+                  controller: _bathroomController,
                 ),
               ),
             ],
           ),
 
           const SizedBox(height: 16),
-          // Kapasitas Tamu Maksimal
+          // Kapasitas Tamu Maksimal (Editable)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -884,82 +805,41 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDFE),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFBAE6FD)),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.person, size: 14, color: Color(0xFF007A87)),
-                        SizedBox(width: 4),
-                        Text('2 Dewasa', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF007A87))),
-                      ],
-                    ),
+                  _buildCapacityStepper(
+                    icon: Icons.person,
+                    label: 'Dewasa',
+                    value: _adultCapacity,
+                    onDecrement: _adultCapacity > 1
+                        ? () => setState(() => _adultCapacity--)
+                        : null,
+                    onIncrement: () => setState(() => _adultCapacity++),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDFE),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFBAE6FD)),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.child_care, size: 14, color: Color(0xFF007A87)),
-                        SizedBox(width: 4),
-                        Text('1 Anak', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF007A87))),
-                      ],
-                    ),
+                  _buildCapacityStepper(
+                    icon: Icons.child_care,
+                    label: 'Anak',
+                    value: _childCapacity,
+                    onDecrement: _childCapacity > 0
+                        ? () => setState(() => _childCapacity--)
+                        : null,
+                    onIncrement: () => setState(() => _childCapacity++),
                   ),
                 ],
               ),
             ],
-          ),
-
-          const SizedBox(height: 14),
-          // Opsi Extra Bed
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.hotel, size: 18, color: Color(0xFF007A87)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Opsi Extra Bed (Kasur Tambahan)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF334155))),
-                      Text('+ Rp 350.000 / malam', style: TextStyle(fontSize: 10, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
-                    ],
-                  ),
-                ),
-                Switch(
-                  value: _extraBed,
-                  onChanged: (val) => setState(() => _extraBed = val),
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: const Color(0xFF007A87),
-                ),
-              ],
-            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSpecBox({required IconData icon, required String title, required String value}) {
+  Widget _buildEditableSpecBox({
+    required IconData icon,
+    required String title,
+    required TextEditingController controller,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
       decoration: BoxDecoration(
         color: const Color(0xFFF0FDFE),
         borderRadius: BorderRadius.circular(10),
@@ -969,12 +849,83 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
         children: [
           Icon(icon, size: 18, color: const Color(0xFF007A87)),
           const SizedBox(height: 4),
-          Text(title, style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
-          const SizedBox(height: 2),
           Text(
-            value,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+            title,
+            style: const TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
             textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          TextField(
+            controller: controller,
+            keyboardType: keyboardType,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A)),
+            decoration: const InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(6)),
+                borderSide: BorderSide(color: Color(0xFFBAE6FD)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(6)),
+                borderSide: BorderSide(color: Color(0xFFBAE6FD)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCapacityStepper({
+    required IconData icon,
+    required String label,
+    required int value,
+    VoidCallback? onDecrement,
+    required VoidCallback onIncrement,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0FDFE),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFBAE6FD)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: const Color(0xFF007A87)),
+          const SizedBox(width: 4),
+          InkWell(
+            onTap: onDecrement,
+            child: Icon(Icons.remove_circle_outline,
+                size: 16,
+                color: onDecrement != null
+                    ? const Color(0xFF007A87)
+                    : const Color(0xFFCBD5E1)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Text(
+              '$value $label',
+              style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF007A87)),
+            ),
+          ),
+          InkWell(
+            onTap: onIncrement,
+            child: const Icon(Icons.add_circle_outline,
+                size: 16, color: Color(0xFF007A87)),
           ),
         ],
       ),
@@ -982,121 +933,53 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
   }
 
   Widget _buildQuotaInventorySection() {
+    final Map<String, List<Map<String, dynamic>>> groupedByFloor = {};
+    for (final r in _physicalRooms) {
+      final floor = (r['lantai'] ?? '1').toString();
+      groupedByFloor.putIfAbsent(floor, () => []).add(r);
+    }
+    final sortedFloors = groupedByFloor.keys.toList()..sort();
+
     return _buildSectionContainer(
       icon: Icons.layers_outlined,
       title: 'Alokasi Kuota & Inventaris',
-      subtitle: 'Distribusi unit fisik dan channel OTA',
+      subtitle: 'Unit kamar fisik asli dari database',
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: const Color(0xFFE0F7FA),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Text(
-          'Total 12 Unit',
-          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF007A87)),
+        child: Text(
+          'Total ${_physicalRooms.length} Unit',
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF007A87)),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDFE),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFBAE6FD)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [
-                          Text('Di Go Ticket (OTA)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF0284C7))),
-                          Icon(Icons.public, size: 14, color: Color(0xFF0284C7)),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      RichText(
-                        text: const TextSpan(
-                          children: [
-                            TextSpan(text: '10 ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-                            TextSpan(text: 'Unit', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: const [
-                          Icon(Icons.circle, size: 6, color: Color(0xFF16A34A)),
-                          SizedBox(width: 4),
-                          Text('Kuota Online Terbuka', style: TextStyle(fontSize: 9, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [
-                          Text('Cadangan FO / Direct', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF475569))),
-                          Icon(Icons.lock_outline, size: 14, color: Color(0xFF475569)),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      RichText(
-                        text: const TextSpan(
-                          children: [
-                            TextSpan(text: '2 ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0F172A))),
-                            TextSpan(text: 'Unit', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text('Buffer direct booking', style: TextStyle(fontSize: 9, color: Color(0xFF94A3B8))),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 14),
           const Text('Nomor Kamar Fisik Terpasang', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF475569))),
           const SizedBox(height: 8),
 
-          _buildFloorRooms('Lantai 2:', _roomsFloor2),
-          const SizedBox(height: 6),
-          _buildFloorRooms('Lantai 3:', _roomsFloor3),
-          const SizedBox(height: 6),
-          _buildFloorRooms('Lantai 4:', _roomsFloor4),
+          if (_physicalRooms.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'Belum ada nomor kamar fisik terdaftar. Ketuk tombol di bawah untuk menambah.',
+                style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+              ),
+            )
+          else
+            for (final floor in sortedFloors) ...[
+              _buildFloorRooms('Lantai $floor:', groupedByFloor[floor]!),
+              const SizedBox(height: 6),
+            ],
 
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Dialog tambah nomor kamar fisik')),
-              );
-            },
+            onPressed: _addPhysicalRoomDialog,
             icon: const Icon(Icons.add, size: 14, color: Color(0xFF007A87)),
-            label: const Text('Hubungkan No. Kamar Baru', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF007A87))),
+            label: const Text('Tambah Nomor Kamar', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF007A87))),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(38),
               side: const BorderSide(color: Color(0xFFBAE6FD)),
@@ -1110,18 +993,23 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
 
   Widget _buildFloorRooms(String floorTitle, List<Map<String, dynamic>> rooms) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 55,
-          child: Text(floorTitle, style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+          width: 60,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(floorTitle, style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+          ),
         ),
         Expanded(
           child: Wrap(
             spacing: 6,
-            runSpacing: 4,
+            runSpacing: 6,
             children: rooms.map((r) {
+              final numStr = (r['nomor_kamar'] ?? r['num'] ?? '-').toString();
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEEF2F6),
                   borderRadius: BorderRadius.circular(6),
@@ -1129,9 +1017,12 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(r['num'] as String, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.close, size: 10, color: Color(0xFF64748B)),
+                    Text('#$numStr', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
+                    const SizedBox(width: 6),
+                    InkWell(
+                      onTap: () => _deletePhysicalRoom(r),
+                      child: const Icon(Icons.close, size: 12, color: Color(0xFFDC2626)),
+                    ),
                   ],
                 ),
               );
@@ -1238,38 +1129,6 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
             ),
           ),
 
-          const SizedBox(height: 12),
-          // Smart Surge Pricing
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFFDE68A)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.flash_on, size: 18, color: Color(0xFFD97706)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Smart Surge Pricing Otomatis', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF92400E))),
-                      Text('Naikkan harga +15% otomatis saat okupansi resort > 85%', style: TextStyle(fontSize: 9, color: Color(0xFFB45309))),
-                    ],
-                  ),
-                ),
-                Switch(
-                  value: _surgePricing,
-                  onChanged: (val) => setState(() => _surgePricing = val),
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: const Color(0xFFD97706),
-                ),
-              ],
-            ),
-          ),
-
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () {},
@@ -1327,7 +1186,40 @@ class _EditRoomTypeScreenState extends State<EditRoomTypeScreen> {
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: () {},
+            onPressed: () async {
+              final ctrl = TextEditingController();
+              final val = await showDialog<String>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Tambah Fasilitas Kustom',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  content: TextField(
+                    controller: ctrl,
+                    decoration: const InputDecoration(
+                      hintText: 'Contoh: Jacuzzi Pribadi',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: const Text('Batal')),
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                      style: ElevatedButton.styleFrom(backgroundColor: _teal),
+                      child: const Text('Tambah',
+                          style: TextStyle(color: Colors.white)),
+                    ),
+                  ],
+                ),
+              );
+              if (val != null && val.isNotEmpty) {
+                setState(() {
+                  if (!_facilities.contains(val)) _facilities.add(val);
+                  _selectedFacilities.add(val);
+                });
+              }
+            },
             icon: const Icon(Icons.add, size: 14, color: Color(0xFF007A87)),
             label: const Text('Tambah Fasilitas Kustom', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF007A87))),
             style: OutlinedButton.styleFrom(
