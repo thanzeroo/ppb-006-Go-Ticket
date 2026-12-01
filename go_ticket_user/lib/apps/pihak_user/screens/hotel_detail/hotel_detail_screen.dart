@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 import 'package:go_ticket_user/core/models/booking_args.dart';
 import 'package:go_ticket_user/core/models/review_model.dart';
+import 'package:go_ticket_user/core/services/auth_service.dart';
 import 'package:go_ticket_user/core/services/customer_data_service.dart';
+import 'package:go_ticket_user/core/services/device_maps_service.dart';
 import 'package:go_ticket_user/core/services/review_service.dart';
 import '../../router/customer_router.dart';
 import 'package:go_ticket_user/core/widgets/gt_ui.dart';
@@ -110,11 +112,152 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
         arguments: _args,
       );
 
+  Future<void> _showAddReviewPopup() async {
+    int selectedStars = 5;
+    final commentCtrl = TextEditingController();
+    bool isSaving = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: const Text(
+            'Tambah Ulasan',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _args.hotelName,
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: GT.teal),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (i) {
+                    final star = i + 1;
+                    final lit = star <= selectedStars;
+                    return IconButton(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      constraints: const BoxConstraints(),
+                      onPressed: isSaving
+                          ? null
+                          : () => setDialogState(() => selectedStars = star),
+                      icon: Icon(
+                        lit ? Icons.star_rounded : Icons.star_outline_rounded,
+                        size: 32,
+                        color: lit ? const Color(0xFFF59E0B) : GT.muted,
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: commentCtrl,
+                  maxLines: 3,
+                  maxLength: 250,
+                  decoration: InputDecoration(
+                    hintText: 'Tulis pengalaman menginap Anda...',
+                    hintStyle: const TextStyle(fontSize: 12.5, color: GT.muted),
+                    filled: true,
+                    fillColor: GT.soft.withValues(alpha: 0.6),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.all(12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: isSaving ? null : () => Navigator.pop(ctx),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: isSaving
+                  ? null
+                  : () async {
+                      final text = commentCtrl.text.trim();
+                      if (text.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Isi ulasan terlebih dahulu')),
+                        );
+                        return;
+                      }
+                      setDialogState(() => isSaving = true);
+                      final user = AuthService.instance.currentUser;
+                      final review = ReviewModel(
+                        id: 'rev-${DateTime.now().millisecondsSinceEpoch}',
+                        bookingId: '',
+                        hotelId: _args.hotelId,
+                        customerId: user?.id ?? '1',
+                        customerName:
+                            (user?.fullName.isNotEmpty == true)
+                                ? user!.fullName
+                                : 'Tamu Go Ticket',
+                        overallRating: selectedStars.toDouble(),
+                        cleanlinessRating: selectedStars,
+                        serviceRating: selectedStars,
+                        reviewText: text,
+                        createdAt: DateTime.now(),
+                      );
+                      try {
+                        await ReviewService.instance.addReview(review);
+                      } catch (_) {}
+                      await UserBookingStorage.instance.saveReview(review);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      await _checkSavedAndLoadReviews();
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Ulasan berhasil disimpan')),
+                        );
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: GT.teal,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+              ),
+              child: isSaving
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                          color: Colors.white, strokeWidth: 2),
+                    )
+                  : const Text('Kirim'),
+            ),
+          ],
+        ),
+      ),
+    ).whenComplete(commentCtrl.dispose);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GT.bg,
-      appBar: const GTAppBar(title: 'Detail Properti'),
+      appBar: const GTAppBar(
+        title: 'Detail Properti',
+        showLogo: false,
+        showAvatar: false,
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
         children: [
@@ -153,17 +296,25 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
           const SizedBox(height: 20),
           Row(
             children: [
-              Expanded(
-                child: _sectionTitle('Ulasan Tamu'),
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: Text('Ulasan Tamu',
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: GT.ink)),
+                ),
               ),
-              GestureDetector(
-                onTap: _toReviews,
-                child: GTChip(
-                    _reviews.isNotEmpty
-                        ? '${_reviews.length} Ulasan'
-                        : 'Belum Ada',
-                    bg: GT.sky,
-                    fg: GT.teal),
+              TextButton.icon(
+                onPressed: _showAddReviewPopup,
+                icon: const Icon(Icons.rate_review_outlined,
+                    size: 16, color: GT.teal),
+                label: const Text('Tambah Ulasan',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: GT.teal)),
               ),
             ],
           ),
@@ -174,38 +325,8 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                   child: CircularProgressIndicator(
                       color: GT.teal, strokeWidth: 2)),
             )
-          else if (_reviews.isEmpty)
-            GTCard(
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: const BoxDecoration(
-                      color: GT.sky,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.rate_review_outlined,
-                        color: GT.teal, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Belum Ada Ulasan',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w700, color: GT.ink)),
-                        SizedBox(height: 2),
-                        Text('Ulasan akan muncul setelah tamu check-out.',
-                            style: TextStyle(fontSize: 12, color: GT.muted)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else ...[
-            for (final r in _reviews.take(2))
+          else if (_reviews.isNotEmpty) ...[
+            for (final r in _reviews.take(3))
               _review(
                 (r.authorName.isNotEmpty
                     ? r.authorName.substring(0, 1).toUpperCase()
@@ -218,10 +339,11 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                 '“${r.comment}”',
                 const ['Terverifikasi'],
               ),
-            Center(
+            Align(
+              alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _toReviews,
-                child: Text('Lihat semua ${_reviews.length} ulasan',
+                child: Text('Lihat Semua (${_reviews.length})',
                     style: const TextStyle(
                         color: GT.teal, fontWeight: FontWeight.w700)),
               ),
@@ -332,8 +454,24 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
   }
 
   Widget _ratingCard() {
+    final avg = _reviews.isNotEmpty
+        ? _reviews.fold<double>(0, (s, r) => s + r.overallRating) /
+            _reviews.length
+        : (double.tryParse(_args.rating) ?? 0.0);
+    final ratingStr = avg.toStringAsFixed(1);
+    final label = avg <= 0
+        ? 'Belum Ada Rating'
+        : (avg >= 4.5
+            ? 'Luar Biasa'
+            : avg >= 4.0
+                ? 'Sangat Baik'
+                : avg >= 3.0
+                    ? 'Baik'
+                    : avg >= 2.0
+                        ? 'Cukup'
+                        : 'Kurang');
     final reviewSub = _reviews.isEmpty
-        ? 'Belum ada ulasan tamu'
+        ? 'Jadilah yang pertama mengulas'
         : 'Dari ${_reviews.length} ulasan tamu';
     return GTCard(
       margin: EdgeInsets.zero,
@@ -344,7 +482,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
             decoration: BoxDecoration(
                 color: GT.teal, borderRadius: BorderRadius.circular(12)),
             child: Column(children: [
-              Text(_args.rating,
+              Text(ratingStr,
                   style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -358,17 +496,17 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(children: [
+                Row(children: [
                   Flexible(
-                    child: Text('Luar Biasa ',
+                    child: Text('$label ',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
                             color: GT.ink)),
                   ),
-                  Icon(Icons.star_rounded, color: GT.primary, size: 18),
+                  const Icon(Icons.star_rounded, color: GT.primary, size: 18),
                 ]),
                 Text(reviewSub,
                     maxLines: 1,
@@ -501,8 +639,16 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
           right: 12,
           bottom: 12,
           child: GestureDetector(
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Peta segera hadir'))),
+            onTap: () async {
+              final q = _args.location.trim().isNotEmpty
+                  ? '${_args.hotelName}, ${_args.location}'
+                  : _args.hotelName;
+              final ok = await DeviceMapsService.instance.openGoogleMaps(query: q);
+              if (!ok && mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Tidak dapat membuka Google Maps')));
+              }
+            },
             child: Container(
               padding:
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -552,8 +698,11 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
             ),
             Row(children: [
               for (var i = 0; i < 5; i++)
-                Icon(i < stars ? Icons.star_rounded : Icons.star_half_rounded,
-                    size: 15, color: GT.primary),
+                Icon(
+                  i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                  size: 15,
+                  color: i < stars ? GT.primary : GT.muted,
+                ),
             ]),
           ]),
           const SizedBox(height: 10),

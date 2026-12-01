@@ -86,7 +86,7 @@ class BookingArgs {
       hotelType: (m['type'] ?? 'HOTEL').toString(),
       location: (m['location'] ?? m['alamat_lengkap'] ?? 'Indonesia').toString(),
       imageUrl: hotelImg,
-      rating: (m['rating'] ?? '5.0').toString(),
+      rating: (m['rating'] ?? '0.0').toString(),
       roomId: (m['id_tipe_kamar'] ?? m['roomId'] ?? '').toString(),
       roomName: (m['roomName'] ?? m['nama_tipe'] ?? 'Standard Room').toString(),
       roomImage: roomImg,

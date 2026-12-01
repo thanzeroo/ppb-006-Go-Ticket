@@ -31,7 +31,15 @@ String rp(int v) {
 class GTAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showBack;
-  const GTAppBar({super.key, required this.title, this.showBack = true});
+  final bool showLogo;
+  final bool showAvatar;
+  const GTAppBar({
+    super.key,
+    required this.title,
+    this.showBack = true,
+    this.showLogo = true,
+    this.showAvatar = true,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
@@ -55,14 +63,16 @@ class GTAppBar extends StatelessWidget implements PreferredSizeWidget {
                 )
               else
                 const SizedBox(width: 12),
-              Image.asset(
-                'assets/logo.png',
-                height: 28,
-                errorBuilder: (context, error, stackTrace) => const Text('GO',
-                    style: TextStyle(
-                        color: GT.primary, fontWeight: FontWeight.w900)),
-              ),
-              const SizedBox(width: 8),
+              if (showLogo) ...[
+                Image.asset(
+                  'assets/logo.png',
+                  height: 28,
+                  errorBuilder: (context, error, stackTrace) => const Text('GO',
+                      style: TextStyle(
+                          color: GT.primary, fontWeight: FontWeight.w900)),
+                ),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: Text(
                   title,
@@ -75,12 +85,15 @@ class GTAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
               ),
-              const CircleAvatar(
-                radius: 17,
-                backgroundColor: GT.sky,
-                child: Icon(Icons.person, color: GT.teal, size: 20),
-              ),
-              const SizedBox(width: 16),
+              if (showAvatar) ...[
+                const CircleAvatar(
+                  radius: 17,
+                  backgroundColor: GT.sky,
+                  child: Icon(Icons.person, color: GT.teal, size: 20),
+                ),
+                const SizedBox(width: 16),
+              ] else
+                const SizedBox(width: 12),
             ],
           ),
         ),

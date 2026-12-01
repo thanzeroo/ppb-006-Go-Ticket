@@ -294,7 +294,11 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
     if (_isLoadingRooms) {
       return Scaffold(
         backgroundColor: GT.bg,
-        appBar: const GTAppBar(title: 'Pilih Kamar'),
+        appBar: const GTAppBar(
+          title: 'Detail Properti',
+          showLogo: false,
+          showAvatar: false,
+        ),
         body: const Center(child: CircularProgressIndicator(color: GT.teal)),
       );
     }
@@ -305,7 +309,11 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
     final total = currentRoom.price * _nights;
     return Scaffold(
       backgroundColor: GT.bg,
-      appBar: const GTAppBar(title: 'Property Detail'),
+      appBar: const GTAppBar(
+        title: 'Detail Properti',
+        showLogo: false,
+        showAvatar: false,
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
         children: [
@@ -361,56 +369,71 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
         ],
       ),
       bottomNavigationBar: GTBottomBar(
-        child: Row(children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text('TOTAL',
-                        style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: GT.muted)),
-                    if (_nights > 0) GTChip('$_nights Malam', bg: GT.sky),
-                    GTChip(
-                      'No. ${_getEffectiveRoomNumber(_room)}',
-                      bg: const Color(0xFFDCFCE7),
-                      fg: GT.green,
-                    ),
-                  ],
+                GTChip(
+                  '${_nights > 0 ? _nights : 1} Malam',
+                  bg: GT.sky,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  ready ? rp(total) : '-',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: GT.teal),
+                const SizedBox(width: 6),
+                GTChip(
+                  'Kamar No. ${_getEffectiveRoomNumber(_room)}',
+                  bg: const Color(0xFFDCFCE7),
+                  fg: GT.green,
                 ),
-                const Text('Termasuk pajak & layanan',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10, color: GT.muted)),
+                const Spacer(),
+                const Text(
+                  'Termasuk pajak',
+                  style: TextStyle(fontSize: 10.5, color: GT.muted),
+                ),
               ],
             ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: GTButton(
-              label: 'Lanjut',
-              trailing: Icons.arrow_forward_rounded,
-              onTap: _next,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'TOTAL HARGA',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: GT.muted,
+                        ),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          ready ? rp(total) : '-',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: GT.teal,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                GTButton(
+                  label: 'Lanjut',
+                  height: 46,
+                  trailing: Icons.arrow_forward_rounded,
+                  onTap: _next,
+                ),
+              ],
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }

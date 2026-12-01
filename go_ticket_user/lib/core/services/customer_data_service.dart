@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/supabase_config.dart';
 import '../models/hotel_model.dart';
 import 'auth_service.dart';
+import 'review_service.dart';
 import 'supabase_service.dart';
 
 /// Service untuk data dinamis spesifik tiap Customer (Saved Hotels, Tamu Tersimpan, Poin).
@@ -101,19 +102,22 @@ class CustomerDataService {
               .eq('id_user', userIdNum)
               .order('id_saved_hotel', ascending: false);
           if (res != null) {
+            final ratingsMap = await ReviewService.instance.getHotelRatingsMap();
             final list = (res as List).map((item) {
               final m = Map<String, dynamic>.from(item);
               final hotel = m['mitra_penginapan'] as Map<String, dynamic>?;
               final hotelModel = hotel != null
                   ? HotelModel.fromJson(Map<String, dynamic>.from(hotel))
                   : null;
+              final hotelIdStr = m['id_penginapan']?.toString() ?? '';
+              final stats = ratingsMap[hotelIdStr];
               final priceVal = hotelModel?.pricePerNight ??
                   (hotel?['deposit_nominal'] as num?)?.toInt() ??
                   850000;
               final folderName = m['nama_folder']?.toString() ?? 'Favorit';
 
               return {
-                'id': m['id_penginapan']?.toString() ?? '',
+                'id': hotelIdStr,
                 'name': hotelModel?.name ?? hotel?['nama_properti'] ?? 'Hotel',
                 'location': hotelModel != null
                     ? '${hotelModel.city} • ${hotelModel.address}'
@@ -129,10 +133,8 @@ class CustomerDataService {
                 'priceValue': priceVal,
                 'price':
                     'Rp ${priceVal.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (match) => '${match[1]}.')}',
-                'rating': hotelModel != null
-                    ? hotelModel.rating.toStringAsFixed(1)
-                    : '4.8',
-                'reviews': '${hotelModel?.reviewCount ?? 0}',
+                'rating': (stats?.average ?? 0.0).toStringAsFixed(1),
+                'reviews': '${stats?.count ?? 0}',
                 'features': hotelModel?.amenities ?? <String>['WiFi Cepat', 'AC'],
                 'extras': <String>[],
                 'availability': 'Tersedia',

@@ -326,6 +326,28 @@ class BookingModel {
             ? '${hotelMap['kota_wilayah'] ?? ''} • ${hotelMap['alamat_lengkap'] ?? ''}'
             : null);
 
+    String? resolvedHotelImg = json['hotel_image_url']?.toString();
+    if ((resolvedHotelImg == null || resolvedHotelImg.isEmpty) &&
+        hotelMap != null) {
+      resolvedHotelImg = hotelMap['main_image_url']?.toString();
+      if ((resolvedHotelImg == null || resolvedHotelImg.isEmpty) &&
+          hotelMap['fasilitas_properti'] is List) {
+        for (final f in (hotelMap['fasilitas_properti'] as List)) {
+          if (f is Map) {
+            final cat = f['kategori']?.toString() ?? '';
+            final name = f['nama_fasilitas']?.toString().trim() ?? '';
+            if (cat == 'foto_utama' && name.isNotEmpty) {
+              resolvedHotelImg = name;
+              break;
+            }
+            if (cat == 'foto_galeri' && name.isNotEmpty) {
+              resolvedHotelImg ??= name;
+            }
+          }
+        }
+      }
+    }
+
     return BookingModel(
       id: json['id']?.toString() ?? json['id_booking']?.toString() ?? '',
       bookingCode: json['booking_code'] ??
@@ -346,6 +368,7 @@ class BookingModel {
           hotelMap?['nama_properti'] ??
           'Aruna Stay',
       hotelAddress: hotelAddr,
+      hotelImageUrl: resolvedHotelImg,
       roomId: json['room_id']?.toString() ??
           json['id_tipe_kamar']?.toString() ??
           '',

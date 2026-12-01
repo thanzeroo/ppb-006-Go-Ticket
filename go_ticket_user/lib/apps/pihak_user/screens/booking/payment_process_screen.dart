@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:go_ticket_user/core/models/booking_args.dart';
@@ -183,7 +182,11 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GT.bg,
-      appBar: const GTAppBar(title: 'Checkout Flow'),
+      appBar: const GTAppBar(
+        title: 'Pembayaran',
+        showLogo: false,
+        showAvatar: false,
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
         children: [
@@ -249,39 +252,6 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
           ]),
           const SizedBox(height: 10),
           _qrisMethodCard(),
-          const SizedBox(height: 10),
-
-          // ---- Informasi keamanan ----
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-                color: GT.sky.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: GT.teal.withValues(alpha: 0.2))),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Icon(Icons.shield_outlined, color: GT.teal, size: 16),
-                  SizedBox(width: 6),
-                  Expanded(
-                    child: Text('Pembayaran QRIS Aman & Terenkripsi',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: GT.teal),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
-                  ),
-                ]),
-                SizedBox(height: 6),
-                Text(
-                  'Nominal terisi otomatis. Mendukung DANA, GoPay, OVO, ShopeePay, dan m-Banking.',
-                  style: TextStyle(fontSize: 11, color: GT.body, height: 1.45),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
       bottomNavigationBar: GTBottomBar(
@@ -376,28 +346,13 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: GT.ink)),
-                  Text('Scan QR — semua bank & e-wallet didukung',
+                  Text('Scan kode QRIS untuk menyelesaikan pembayaran',
                       style: TextStyle(fontSize: 11, color: GT.muted)),
                 ],
               ),
             ),
-            GTChip('Terpopuler', bg: GT.sky),
+            GTChip('QRIS', bg: GT.sky),
           ]),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: const [
-              _WalletChip('GoPay'),
-              _WalletChip('OVO'),
-              _WalletChip('DANA'),
-              _WalletChip('ShopeePay'),
-              _WalletChip('BCA'),
-              _WalletChip('Mandiri'),
-              _WalletChip('BNI'),
-              _WalletChip('BRI'),
-            ],
-          ),
         ],
       ),
     );
@@ -482,29 +437,6 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
                 Text(l, style: const TextStyle(fontSize: 13, color: GT.body))),
         r,
       ]);
-}
-
-// ---------------------------------------------------------------------------
-// Chip kecil wallet
-// ---------------------------------------------------------------------------
-class _WalletChip extends StatelessWidget {
-  final String label;
-  const _WalletChip(this.label);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: GT.soft,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: GT.teal.withValues(alpha: 0.2)),
-      ),
-      child: Text(label,
-          style: const TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w600, color: GT.ink)),
-    );
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -634,8 +566,8 @@ class _QrisBottomSheetState extends State<_QrisBottomSheet> {
                   ),
                   child: Text(
                     merchant.isConfigured
-                        ? '${merchant.provider} • Nominal Otomatis'
-                        : 'Siap Scan • Nominal Otomatis',
+                        ? 'QRIS ${merchant.provider}'
+                        : 'QRIS',
                     style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -648,60 +580,36 @@ class _QrisBottomSheetState extends State<_QrisBottomSheet> {
             ),
             const SizedBox(height: 12),
 
-            // Nominal + Salin
+            // Nominal
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                   color: GT.soft, borderRadius: BorderRadius.circular(14)),
-              child: Row(children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('NOMINAL OTOMATIS',
-                          style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: GT.muted)),
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(rp(widget.amount),
-                            style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: GT.teal)),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: '${widget.amount}'));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Nominal disalin'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.copy_rounded, size: 15, color: GT.teal),
-                  label: const Text('Salin',
+              child: Column(
+                children: [
+                  const Text('Nominal',
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: GT.teal)),
-                ),
-              ]),
+                          color: GT.muted)),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(rp(widget.amount),
+                        style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: GT.teal)),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 10),
 
             // Instruksi singkat
             const Text(
-              'Scan via DANA, GoPay, OVO, ShopeePay, atau m-Banking.',
+              'Scan QRIS di atas untuk menyelesaikan pembayaran.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: GT.body, height: 1.4),
             ),

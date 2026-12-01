@@ -40,7 +40,12 @@ class PaymentSuccessScreen extends StatelessWidget {
       canPop: false,
       child: Scaffold(
         backgroundColor: GT.bg,
-        appBar: const GTAppBar(title: 'Checkout Flow', showBack: false),
+        appBar: const GTAppBar(
+          title: 'Bukti Pembayaran',
+          showBack: false,
+          showLogo: false,
+          showAvatar: false,
+        ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(14, 20, 14, 24),
           children: [

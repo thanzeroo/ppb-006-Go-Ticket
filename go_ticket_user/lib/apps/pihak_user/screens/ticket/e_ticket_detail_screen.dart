@@ -225,18 +225,6 @@ class ETicketDetailScreen extends StatelessWidget {
         title: const Text('E-Tiket',
             style: TextStyle(
                 color: GT.ink, fontWeight: FontWeight.w800, fontSize: 17)),
-        actions: [
-          IconButton(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Tautan E-Tiket disalin'))),
-            icon: const Icon(Icons.share_outlined, color: GT.teal),
-          ),
-          IconButton(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('E-Tiket sedang diunduh'))),
-            icon: const Icon(Icons.download_outlined, color: GT.teal),
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -273,10 +261,6 @@ class ETicketDetailScreen extends StatelessWidget {
 
             // ---- QR Code check-in ----
             _buildQrSection(),
-            const SizedBox(height: 14),
-
-            // ---- Instruksi check-in ----
-            _buildCheckinInfo(),
             const SizedBox(height: 20),
 
             // ---- Tombol aksi ----
@@ -559,58 +543,6 @@ class ETicketDetailScreen extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  // ---- Instruksi check-in ----
-  Widget _buildCheckinInfo() {
-    final items = [
-      'Check-in mulai pukul 14:00 waktu setempat.',
-      'Siapkan KTP/Paspor asli sesuai nama tiket.',
-      'Deposit dapat diminta sesuai kebijakan hotel.',
-    ];
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: GT.sky.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: GT.teal.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(children: [
-            Icon(Icons.info_outline_rounded, size: 16, color: GT.teal),
-            SizedBox(width: 6),
-            Expanded(
-              child: Text('Petunjuk Check-in',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: GT.teal)),
-            ),
-          ]),
-          const SizedBox(height: 10),
-          ...items.map((inst) => Padding(
-                padding: const EdgeInsets.only(bottom: 5),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('• ',
-                        style: TextStyle(
-                            color: GT.teal, fontWeight: FontWeight.bold)),
-                    Expanded(
-                      child: Text(inst,
-                          style: const TextStyle(
-                              fontSize: 12, color: GT.body, height: 1.4)),
-                    ),
-                  ],
-                ),
-              )),
         ],
       ),
     );

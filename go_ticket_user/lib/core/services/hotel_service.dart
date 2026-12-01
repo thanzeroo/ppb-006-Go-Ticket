@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../config/supabase_config.dart';
 import '../models/hotel_model.dart';
 import '../models/room_model.dart';
+import 'review_service.dart';
 import 'supabase_service.dart';
 
 /// Service untuk mengelola data Hotel dan Kamar.
@@ -53,9 +54,18 @@ class HotelService {
         final res = await q;
 
         if (res != null) {
-          final list = (res as List)
-              .map((h) => HotelModel.fromJson(Map<String, dynamic>.from(h)))
-              .toList();
+          final ratingsMap = await ReviewService.instance.getHotelRatingsMap();
+          final list = (res as List).map((raw) {
+            final h = HotelModel.fromJson(Map<String, dynamic>.from(raw));
+            final stats = ratingsMap[h.id];
+            if (stats != null) {
+              return h.copyWith(
+                rating: stats.average,
+                reviewCount: stats.count,
+              );
+            }
+            return h.copyWith(rating: 0.0, reviewCount: 0);
+          }).toList();
 
           // Sorting
           if (sortBy == 'Harga Terendah') {
@@ -100,7 +110,17 @@ class HotelService {
         }
         final res = await q?.maybeSingle();
         if (res != null) {
-          return HotelModel.fromJson(Map<String, dynamic>.from(res));
+          final h = HotelModel.fromJson(Map<String, dynamic>.from(res));
+          final reviews = await ReviewService.instance.getReviewsByHotel(h.id);
+          if (reviews.isNotEmpty) {
+            final sum =
+                reviews.fold<double>(0, (acc, r) => acc + r.overallRating);
+            return h.copyWith(
+              rating: sum / reviews.length,
+              reviewCount: reviews.length,
+            );
+          }
+          return h.copyWith(rating: 0.0, reviewCount: 0);
         }
         return null;
       } catch (e) {

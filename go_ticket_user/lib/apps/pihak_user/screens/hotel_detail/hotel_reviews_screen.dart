@@ -56,7 +56,11 @@ class _HotelReviewsScreenState extends State<HotelReviewsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GT.bg,
-      appBar: const GTAppBar(title: 'Ulasan Hotel'),
+      appBar: const GTAppBar(
+        title: 'Ulasan Hotel',
+        showLogo: false,
+        showAvatar: false,
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: GT.teal))
           : _buildBody(),

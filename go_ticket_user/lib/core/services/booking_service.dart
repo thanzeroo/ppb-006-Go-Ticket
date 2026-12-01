@@ -158,7 +158,7 @@ class BookingService {
     if (sb.isReady && sb.client != null) {
       try {
         dynamic q = sb.table(SupabaseConfig.tableBooking)?.select(
-            '*, mitra_penginapan(*), tipe_kamar(*), eticket(*), pembayaran(*)');
+            '*, mitra_penginapan(*, fasilitas_properti(*)), tipe_kamar(*), eticket(*), pembayaran(*)');
         if (q == null) return [];
 
         if (userId != null) {
@@ -241,7 +241,7 @@ class BookingService {
       try {
         final parsedId = int.tryParse(idOrCode);
         dynamic q = sb.table(SupabaseConfig.tableBooking)?.select(
-            '*, mitra_penginapan(*), tipe_kamar(*), eticket(*), pembayaran(*)');
+            '*, mitra_penginapan(*, fasilitas_properti(*)), tipe_kamar(*), eticket(*), pembayaran(*)');
 
         if (parsedId != null) {
           q = q?.or('id_booking.eq.$parsedId,kode_booking.eq.$idOrCode');

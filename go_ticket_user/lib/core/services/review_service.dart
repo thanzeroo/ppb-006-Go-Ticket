@@ -37,16 +37,43 @@ class ReviewService {
     }
   }
 
-  /// Hitung rata-rata rating keseluruhan untuk [hotelId].
+  /// Hitung rata-rata rating keseluruhan untuk [hotelId] (mulai dari 0.0).
   Future<double> getAverageRating(String hotelId) async {
     try {
       final reviews = await getReviewsByHotel(hotelId);
-      if (reviews.isEmpty) return 4.8;
+      if (reviews.isEmpty) return 0.0;
       final sum =
           reviews.fold<double>(0, (acc, r) => acc + r.overallRating);
       return sum / reviews.length;
     } catch (_) {
-      return 4.8;
+      return 0.0;
+    }
+  }
+
+  /// Mengambil ringkasan rating & jumlah ulasan seluruh hotel dari tabel `ulasan`.
+  Future<Map<String, ({double average, int count})>> getHotelRatingsMap() async {
+    try {
+      final client = SupabaseService.instance.client;
+      if (client == null) return const {};
+      final res = await client
+          .from(SupabaseConfig.tableUlasan)
+          .select('id_penginapan, rating_bintang');
+      final totals = <String, ({double sum, int count})>{};
+      for (final row in (res as List<dynamic>)) {
+        final m = Map<String, dynamic>.from(row);
+        final hId = m['id_penginapan']?.toString() ?? '';
+        final score = (m['rating_bintang'] as num?)?.toDouble() ?? 0.0;
+        if (hId.isEmpty || score <= 0) continue;
+        final prev = totals[hId];
+        totals[hId] = prev == null
+            ? (sum: score, count: 1)
+            : (sum: prev.sum + score, count: prev.count + 1);
+      }
+      return totals.map(
+        (k, v) => MapEntry(k, (average: v.sum / v.count, count: v.count)),
+      );
+    } catch (_) {
+      return const {};
     }
   }
 

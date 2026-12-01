@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:go_ticket_user/core/config/supabase_config.dart';
 import 'package:go_ticket_user/core/services/auth_service.dart';
+import 'package:go_ticket_user/core/services/device_maps_service.dart';
 import 'package:go_ticket_user/core/services/supabase_service.dart';
 import 'package:go_ticket_user/core/utils/storage_helper.dart';
 import 'package:go_ticket_user/core/widgets/gt_ui.dart';
@@ -23,6 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   DateTime? _birth;
   bool? _male;
+  bool _locating = false;
 
   @override
   void initState() {
@@ -159,11 +161,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _syncCurrentLocation() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    try {
+      final loc = await DeviceMapsService.instance.getCurrentLocation();
+      if (!mounted) return;
+      if (loc != null && loc.address.isNotEmpty) {
+        setState(() => _address.text = loc.address);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Alamat disinkronkan dengan lokasi saat ini')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tidak dapat mengambil alamat lokasi saat ini')),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lokasi gagal diambil: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GT.bg,
-      appBar: const GTAppBar(title: 'Edit Profil'),
+      appBar: const GTAppBar(
+        title: 'Edit Profil',
+        showLogo: false,
+        showAvatar: false,
+      ),
       // Center layout: konten dibatasi maxWidth 480 agar rapi di tablet & HP
       body: Center(
         child: SingleChildScrollView(
@@ -243,6 +275,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             contentPadding: EdgeInsets.all(14),
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _locating ? null : _syncCurrentLocation,
+                              icon: _locating
+                                  ? const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: GT.teal),
+                                    )
+                                  : const Icon(Icons.my_location_rounded,
+                                      size: 16, color: GT.teal),
+                              label: Text(
+                                _locating ? 'Mencari...' : 'Lokasi Sekarang',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: GT.teal),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                    color: GT.teal.withValues(alpha: 0.35)),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final query = _address.text.trim().isNotEmpty
+                                  ? _address.text.trim()
+                                  : 'Indonesia';
+                              await DeviceMapsService.instance
+                                  .openGoogleMaps(query: query);
+                            },
+                            icon: const Icon(Icons.map_outlined,
+                                size: 16, color: GT.teal),
+                            label: const Text(
+                              'Maps',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: GT.teal),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
+                                  color: GT.teal.withValues(alpha: 0.35)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

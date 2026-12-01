@@ -56,6 +56,11 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
       _args?.location ??
       (widget.arguments is Map ? widget.arguments['location']?.toString() : null) ??
       'Indonesia';
+  String get _hotelImageUrl =>
+      _booking?.hotelImageUrl ??
+      _args?.imageUrl ??
+      (widget.arguments is Map ? widget.arguments['imageUrl']?.toString() : null) ??
+      '';
   String get _roomTypeName =>
       _booking?.roomTypeName ??
       _args?.roomName ??
@@ -232,14 +237,54 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text(_hotelName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
-                      const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(Icons.location_on_outlined, size: 14, color: Color(0xFF64748B)),
-                          const SizedBox(width: 4),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: _hotelImageUrl.trim().isEmpty
+                                ? Container(
+                                    width: 56,
+                                    height: 56,
+                                    color: const Color(0xFFF1F5F9),
+                                    child: const Icon(Icons.hotel_outlined, color: Color(0xFF94A3B8)),
+                                  )
+                                : Image.network(
+                                    _hotelImageUrl,
+                                    width: 56,
+                                    height: 56,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 180,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 56,
+                                      height: 56,
+                                      color: const Color(0xFFF1F5F9),
+                                      child: const Icon(Icons.hotel_outlined, color: Color(0xFF94A3B8)),
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
-                            child: Text(_hotelAddress, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _hotelName,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.location_on_outlined, size: 14, color: Color(0xFF64748B)),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(_hotelAddress, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),

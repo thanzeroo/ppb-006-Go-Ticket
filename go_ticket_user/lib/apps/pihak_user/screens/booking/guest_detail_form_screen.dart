@@ -42,14 +42,6 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
   late final TextEditingController _phone;
   final _note = TextEditingController();
 
-  final Set<String> _requests = {};
-  static const _requestOptions = [
-    'Bebas Rokok',
-    'Lantai Tinggi',
-    'Check-in Awal',
-    'King Size Bed',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -183,7 +175,11 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GT.bg,
-      appBar: const GTAppBar(title: 'Checkout Flow'),
+      appBar: const GTAppBar(
+        title: 'Data Tamu',
+        showLogo: false,
+        showAvatar: false,
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
         children: [
@@ -590,23 +586,6 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
         const SizedBox(height: 14),
         _field('Nomor WhatsApp / HP', _phone, Icons.chat_outlined,
             type: TextInputType.phone, prefix: '+62', hint: '812-xxxx-xxxx'),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-              color: GT.soft.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(12)),
-          child: Row(children: const [
-            Icon(Icons.verified_user_outlined, size: 16, color: GT.teal),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'QR E-Tiket dikirim otomatis ke WhatsApp Anda.',
-                style: TextStyle(fontSize: 11, color: GT.body, height: 1.4),
-              ),
-            ),
-          ]),
-        ),
       ]),
     );
   }
@@ -614,67 +593,26 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
   Widget _requestCard() {
     return GTCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _cardHeader(Icons.room_service_outlined, 'Permintaan Khusus',
-            'Tergantung ketersediaan hotel saat check-in',
+        _cardHeader(Icons.note_alt_outlined, 'Catatan untuk Hotel',
+            'Tulis permintaan tambahan bila perlu',
             trailing: const GTChip('Opsional')),
-        Row(children: [
-          Expanded(child: _check(_requestOptions[0])),
-          const SizedBox(width: 10),
-          Expanded(child: _check(_requestOptions[1])),
-        ]),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: _check(_requestOptions[2])),
-          const SizedBox(width: 10),
-          Expanded(child: _check(_requestOptions[3])),
-        ]),
-        const SizedBox(height: 14),
-        const Text('Catatan Tambahan untuk Pihak Hotel',
-            style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w700, color: GT.ink)),
-        const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
               color: GT.soft.withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(14)),
           child: TextField(
             controller: _note,
-            maxLines: 4,
+            maxLines: 3,
             maxLength: 250,
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               border: InputBorder.none,
-              hintText: 'Contoh: Tolong disiapkan kamar dengan view sunset terbaik',
+              hintText: 'Contoh: Kamar tenang / lantai tinggi',
               contentPadding: EdgeInsets.all(14),
             ),
           ),
         ),
       ]),
-    );
-  }
-
-  Widget _check(String label) {
-    final on = _requests.contains(label);
-    return GestureDetector(
-      onTap: () => setState(() => on ? _requests.remove(label) : _requests.add(label)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(
-            color: GT.soft.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(12)),
-        child: Row(children: [
-          Icon(on ? Icons.check_box : Icons.check_box_outline_blank,
-              size: 20, color: on ? GT.primary : GT.muted),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(label,
-                style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: GT.ink)),
-          ),
-        ]),
-      ),
     );
   }
 }

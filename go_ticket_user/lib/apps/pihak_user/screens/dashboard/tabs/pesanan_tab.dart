@@ -27,10 +27,10 @@ class PesananTab extends StatefulWidget {
 class _PesananTabState extends State<PesananTab>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  late final PageController _subPageController;
   final TextEditingController _searchController = TextEditingController();
   late Future<List<BookingModel>> _bookingsFuture;
   String _searchQuery = '';
+  int _subTab = PesananTab.subTabNotifier.value;
   final Map<String, int> _tabPages = {
     'all': 1,
     'pending': 1,
@@ -50,8 +50,6 @@ class _PesananTabState extends State<PesananTab>
       }
     });
 
-    _subPageController =
-        PageController(initialPage: PesananTab.subTabNotifier.value);
     PesananTab.subTabNotifier.addListener(_onSubTabChanged);
 
     try {
@@ -69,16 +67,9 @@ class _PesananTabState extends State<PesananTab>
 
   void _onSubTabChanged() {
     if (!mounted) return;
-    final target = PesananTab.subTabNotifier.value;
-    if (_subPageController.hasClients &&
-        _subPageController.page?.round() != target) {
-      _subPageController.animateToPage(
-        target,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeInOutCubic,
-      );
-    }
-    setState(() {});
+    setState(() {
+      _subTab = PesananTab.subTabNotifier.value;
+    });
   }
 
   @override
@@ -87,7 +78,6 @@ class _PesananTabState extends State<PesananTab>
       HotelOperationsStore.instance.removeListener(_onOperationsUpdated);
     } catch (_) {}
     PesananTab.subTabNotifier.removeListener(_onSubTabChanged);
-    _subPageController.dispose();
     _searchController.dispose();
     _tabController.dispose();
     super.dispose();
@@ -109,22 +99,14 @@ class _PesananTabState extends State<PesananTab>
 
   @override
   Widget build(BuildContext context) {
-    return PageView(
-      controller: _subPageController,
-      onPageChanged: (page) {
-        if (PesananTab.subTabNotifier.value != page) {
-          PesananTab.subTabNotifier.value = page;
-        }
-      },
+    return IndexedStack(
+      index: _subTab.clamp(0, 1),
       children: [
         _buildPemesananView(),
         SavedHotelScreen(
           onSwitchToPemesanan: () {
-            _subPageController.animateToPage(
-              0,
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeInOutCubic,
-            );
+            PesananTab.subTabNotifier.value = 0;
+            setState(() => _subTab = 0);
           },
         ),
       ],
@@ -333,19 +315,6 @@ class _PesananTabState extends State<PesananTab>
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            'Pemesanan',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF111827),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -442,17 +411,12 @@ class _PesananTabState extends State<PesananTab>
   }
 
   Widget _buildTopTab(String label, int index) {
-    final isSelected = PesananTab.subTabNotifier.value == index;
+    final isSelected = _subTab == index;
     return GestureDetector(
       onTap: () {
-        if (PesananTab.subTabNotifier.value == index) return;
+        if (_subTab == index) return;
         PesananTab.subTabNotifier.value = index;
-        if (index == 0) return;
-        _subPageController.animateToPage(
-          1,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeInOutCubic,
-        );
+        setState(() => _subTab = index);
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -749,22 +713,22 @@ class _PesananTabState extends State<PesananTab>
                         borderRadius: BorderRadius.circular(10),
                         child: (b.hotelImageUrl ?? '').trim().isEmpty
                             ? Container(
-                                width: 80,
-                                height: 70,
+                                width: 64,
+                                height: 64,
                                 color: const Color(0xFFE5E7EB),
-                                child: const Icon(Icons.hotel, color: Colors.grey),
+                                child: const Icon(Icons.hotel, color: Colors.grey, size: 22),
                               )
                             : Image.network(
                                 b.hotelImageUrl!,
-                                width: 80,
-                                height: 70,
+                                width: 64,
+                                height: 64,
                                 fit: BoxFit.cover,
-                                cacheWidth: 240,
+                                cacheWidth: 200,
                                 errorBuilder: (_, _, _) => Container(
-                                  width: 80,
-                                  height: 70,
+                                  width: 64,
+                                  height: 64,
                                   color: const Color(0xFFE5E7EB),
-                                  child: const Icon(Icons.hotel, color: Colors.grey),
+                                  child: const Icon(Icons.hotel, color: Colors.grey, size: 22),
                                 ),
                               ),
                       ),

@@ -371,6 +371,32 @@ class HotelModel {
       }
     }
 
+    // Hitung rating & jumlah ulasan dari relasi ulasan bila tersedia
+    double? computedRating;
+    int? computedReviewCount;
+    if (json['ulasan'] is List) {
+      final reviews = json['ulasan'] as List;
+      computedReviewCount = reviews.length;
+      if (reviews.isNotEmpty) {
+        double sum = 0;
+        int validCount = 0;
+        for (final rev in reviews) {
+          if (rev is Map) {
+            final score = (rev['rating_bintang'] ??
+                    rev['overall_rating'] ??
+                    rev['rating']) as num?;
+            if (score != null && score > 0) {
+              sum += score.toDouble();
+              validCount++;
+            }
+          }
+        }
+        if (validCount > 0) {
+          computedRating = sum / validCount;
+        }
+      }
+    }
+
     // Fasilitas
     List<String> finalAmenities = resolvedAmenities.isNotEmpty
         ? resolvedAmenities
@@ -402,8 +428,13 @@ class HotelModel {
       mainImageUrl: resolvedMainImage,
       imageUrls: resolvedGallery,
       amenities: finalAmenities,
-      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
-      reviewCount: json['review_count'] ?? 142,
+      rating: computedRating ??
+          (json['rating'] as num?)?.toDouble() ??
+          (json['rating_rata_rata'] as num?)?.toDouble() ??
+          0.0,
+      reviewCount: computedReviewCount ??
+          (json['review_count'] as num?)?.toInt() ??
+          0,
       status: (json['status_operasional'] ?? json['status'])
                   ?.toString()
                   .toLowerCase()
