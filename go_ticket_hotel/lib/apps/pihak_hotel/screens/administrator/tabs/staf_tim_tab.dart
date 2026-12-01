@@ -118,8 +118,10 @@ class _StafTimTabState extends State<StafTimTab> {
           },
           icon: const Icon(Icons.person_add_alt_1_outlined, size: 16),
           label: const Text(
-            '+ Tambah Karyawan Baru',
+            'Tambah Karyawan',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: cNormal,
@@ -282,10 +284,14 @@ class _StafTimTabState extends State<StafTimTab> {
         children: [
           Row(
             children: [
-              Text(time,
-                  style:
-                      const TextStyle(fontSize: 8.5, color: Color(0xFF64748B))),
-              const Spacer(),
+              Expanded(
+                child: Text(time,
+                    style:
+                        const TextStyle(fontSize: 8.5, color: Color(0xFF64748B)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: 4),
               Container(
                 width: 6,
                 height: 6,
@@ -300,11 +306,15 @@ class _StafTimTabState extends State<StafTimTab> {
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
                 color: Color(0xFF0F172A)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           Text(
             title,
             style: TextStyle(
                 fontSize: 9.5, color: color, fontWeight: FontWeight.w700),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -436,31 +446,39 @@ class _StafTimTabState extends State<StafTimTab> {
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: s.statusBg,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            s.role,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color: s.statusFg,
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: s.statusBg,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              s.role,
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                color: s.statusFg,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          isDuty ? '• On-Duty' : '• Off-Duty',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isDuty
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFF64748B),
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            isDuty ? '• On-Duty' : '• Off-Duty',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: isDuty
+                                  ? const Color(0xFF16A34A)
+                                  : const Color(0xFF64748B),
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -582,7 +600,11 @@ class _StafTimTabState extends State<StafTimTab> {
                 child: OutlinedButton.icon(
                   onPressed: () => _showShiftBottomSheet(s),
                   icon: const Icon(Icons.schedule_rounded, size: 13),
-                  label: const Text('Atur Shift'),
+                  label: const Text(
+                    'Atur Shift',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   style: OutlinedButton.styleFrom(
                     backgroundColor: const Color(0xFFF1F5F9),
                     foregroundColor: const Color(0xFF334155),
@@ -615,7 +637,11 @@ class _StafTimTabState extends State<StafTimTab> {
                     }
                   },
                   icon: const Icon(Icons.shield_outlined, size: 13),
-                  label: const Text('Kelola Akses'),
+                  label: const Text(
+                    'Kelola Akses',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   style: OutlinedButton.styleFrom(
                     backgroundColor: cLight,
                     foregroundColor: cDarkActive,
@@ -649,43 +675,55 @@ class _StafTimTabState extends State<StafTimTab> {
         return StatefulBuilder(
           builder: (context, setSheetState) {
             return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                22,
+                20,
+                MediaQuery.of(context).viewInsets.bottom + 22,
+              ),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               child: SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Atur Shift & Jam Kerja',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
-                              ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Atur Shift & Jam Kerja',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  '${s.name} (${s.id}) • ${s.role}',
+                                  style: const TextStyle(
+                                      fontSize: 11.5, color: Color(0xFF64748B)),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${s.name} (${s.id}) • ${s.role}',
-                              style: const TextStyle(
-                                  fontSize: 11.5, color: Color(0xFF64748B)),
-                            ),
-                          ],
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close, size: 20),
-                          onPressed: () => Navigator.pop(ctx),
-                        ),
-                      ],
-                    ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, size: 20),
+                            onPressed: () => Navigator.pop(ctx),
+                          ),
+                        ],
+                      ),
                     const SizedBox(height: 16),
 
                     const Text(
@@ -865,7 +903,8 @@ class _StafTimTabState extends State<StafTimTab> {
                                     fontSize: 13, fontWeight: FontWeight.bold)),
                       ),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
@@ -951,8 +990,10 @@ class _StafTimTabState extends State<StafTimTab> {
             Icon(Icons.warning_amber_rounded,
                 color: Color(0xFFDC2626), size: 26),
             SizedBox(width: 8),
-            Text('Hapus Akun Karyawan?',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            Expanded(
+              child: Text('Hapus Akun Karyawan?',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            ),
           ],
         ),
         content: RichText(
@@ -960,21 +1001,15 @@ class _StafTimTabState extends State<StafTimTab> {
             style: const TextStyle(
                 fontSize: 12.5, color: Color(0xFF475569), height: 1.4),
             children: [
-              const TextSpan(text: 'Apakah Anda yakin ingin menghapus akun '),
+              const TextSpan(text: 'Hapus akun '),
               TextSpan(
                 text: s.name,
                 style: const TextStyle(
                     fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
               ),
-              TextSpan(text: ' (${s.id}) dengan role '),
-              TextSpan(
-                text: s.role,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: Color(0xFF007A87)),
-              ),
+              TextSpan(text: ' (${s.id}) • ${s.role}? '),
               const TextSpan(
-                  text:
-                      '? Data karyawan dan hak akses login akan dihapus secara permanen.'),
+                  text: 'Akses login akan dihapus permanen.'),
             ],
           ),
         ),

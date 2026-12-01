@@ -102,19 +102,23 @@ class _MaintenanceDashboardScreenState
             ),
           ),
           const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE0F4FB),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFBAE6FD)),
-            ),
-            child: const Text(
-              'Maintenance',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF00758F),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE0F4FB),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFBAE6FD)),
+              ),
+              child: const Text(
+                'Maintenance',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF00758F),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),

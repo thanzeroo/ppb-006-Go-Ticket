@@ -27,6 +27,12 @@ class _HotelSplashScreenState extends State<HotelSplashScreen>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -99,13 +105,6 @@ class _HotelSplashScreenState extends State<HotelSplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-      ),
-    );
-
     return Scaffold(
       backgroundColor: const Color(0xFF16272F),
       body: Center(

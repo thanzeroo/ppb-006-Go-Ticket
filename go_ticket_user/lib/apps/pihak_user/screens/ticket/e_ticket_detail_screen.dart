@@ -339,6 +339,7 @@ class ETicketDetailScreen extends StatelessWidget {
                     height: 130,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    cacheWidth: 800,
                     errorBuilder: (_, _, _) => _fallbackHeader(),
                   )
                 else if (photo.isNotEmpty && isLocal)
@@ -347,6 +348,7 @@ class ETicketDetailScreen extends StatelessWidget {
                     height: 130,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    cacheWidth: 800,
                     errorBuilder: (_, _, _) => _fallbackHeader(),
                   )
                 else
@@ -565,10 +567,9 @@ class ETicketDetailScreen extends StatelessWidget {
   // ---- Instruksi check-in ----
   Widget _buildCheckinInfo() {
     final items = [
-      'Waktu check-in standar mulai pukul 14:00 waktu setempat.',
-      'Siapkan KTP/Paspor asli yang sesuai dengan nama pada tiket.',
-      'Deposit dapat diperlukan saat check-in sesuai kebijakan hotel.',
-      'Hubungi Front Office jika Anda tiba lebih lambat dari jadwal.',
+      'Check-in mulai pukul 14:00 waktu setempat.',
+      'Siapkan KTP/Paspor asli sesuai nama tiket.',
+      'Deposit dapat diminta sesuai kebijakan hotel.',
     ];
     return Container(
       padding: const EdgeInsets.all(14),
@@ -583,11 +584,15 @@ class ETicketDetailScreen extends StatelessWidget {
           const Row(children: [
             Icon(Icons.info_outline_rounded, size: 16, color: GT.teal),
             SizedBox(width: 6),
-            Text('Petunjuk Check-in',
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: GT.teal)),
+            Expanded(
+              child: Text('Petunjuk Check-in',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: GT.teal)),
+            ),
           ]),
           const SizedBox(height: 10),
           ...items.map((inst) => Padding(

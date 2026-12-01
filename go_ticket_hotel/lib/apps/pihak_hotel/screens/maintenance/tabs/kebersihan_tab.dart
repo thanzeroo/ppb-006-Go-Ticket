@@ -165,6 +165,7 @@ class _KebersihanTabState extends State<KebersihanTab> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: statusKebersihan,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: 'Status Kebersihan',
                     border: OutlineInputBorder(
@@ -447,12 +448,12 @@ class _KebersihanTabState extends State<KebersihanTab> {
                     Icon(Icons.cleaning_services_outlined, size: 48, color: Color(0xFF94A3B8)),
                     SizedBox(height: 10),
                     Text(
-                      'Tidak ada kamar dalam antrean ini',
+                      'Antrean kebersihan kosong',
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Kamar tamu yang selesai check-out di front desk akan otomatis muncul di sini.',
+                      'Kamar yang baru check-out muncul di sini.',
                       style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
                       textAlign: TextAlign.center,
                     ),
@@ -565,12 +566,16 @@ class _KebersihanTabState extends State<KebersihanTab> {
               children: [
                 Container(width: 6, height: 6, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
                 const SizedBox(width: 4),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected ? const Color(0xFF0F172A) : const Color(0xFF64748B),
+                Flexible(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      color: isSelected ? const Color(0xFF0F172A) : const Color(0xFF64748B),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -631,46 +636,57 @@ class _KebersihanTabState extends State<KebersihanTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF007A87),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Lantai ${task.floorNumber}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF007A87),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Lt. ${task.floorNumber}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Kamar #${task.roomNumber}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF0F172A),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Kamar #${task.roomNumber}',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: statusBg,
-                    borderRadius: BorderRadius.circular(8),
+                    ],
                   ),
-                  child: Text(
-                    statusLabel,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.bold,
-                      color: statusFg,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: statusBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                        color: statusFg,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -681,15 +697,21 @@ class _KebersihanTabState extends State<KebersihanTab> {
             Text(
               task.roomTypeName,
               style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 4),
             Row(
               children: [
                 const Icon(Icons.logout_rounded, size: 13, color: Color(0xFF64748B)),
                 const SizedBox(width: 4),
-                Text(
-                  'Tamu Check-out: $outTime (${task.previousGuestName ?? "Tamu Hotel"})',
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                Expanded(
+                  child: Text(
+                    'Check-out: $outTime (${task.previousGuestName ?? "Tamu"})',
+                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -797,7 +819,15 @@ class _KebersihanTabState extends State<KebersihanTab> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
-                  Text('Status Sanitasi: Lolos QC (Siap Tamu Baru)', style: TextStyle(fontSize: 11, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(
+                      'Lolos QC • Siap Huni',
+                      style: TextStyle(fontSize: 11, color: Color(0xFF16A34A), fontWeight: FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  SizedBox(width: 8),
                   Icon(Icons.verified_rounded, size: 16, color: Color(0xFF16A34A)),
                 ],
               ),

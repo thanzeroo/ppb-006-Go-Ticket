@@ -120,17 +120,22 @@ class HotelImageUploadService {
     BoxFit fit = BoxFit.cover,
     Widget? placeholder,
     BorderRadius? borderRadius,
+    int? cacheWidth,
   }) {
     Widget content;
+    final clean = pathOrUrl?.trim() ?? '';
+    final resolvedCacheWidth = cacheWidth ??
+        (width != null && width.isFinite ? (width * 2.5).round() : 800);
 
-    if (pathOrUrl == null || pathOrUrl.trim().isEmpty) {
+    if (clean.isEmpty) {
       content = placeholder ?? _defaultPlaceholder(width, height);
-    } else if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
+    } else if (clean.startsWith('http://') || clean.startsWith('https://')) {
       content = Image.network(
-        pathOrUrl,
+        clean,
         width: width,
         height: height,
         fit: fit,
+        cacheWidth: resolvedCacheWidth,
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
           return Container(
@@ -151,22 +156,17 @@ class HotelImageUploadService {
         },
       );
     } else {
-      // Cek apakah berkas lokal ada di perangkat ini
-      final file = File(pathOrUrl);
-      if (file.existsSync()) {
-        content = Image.file(
-          file,
-          width: width,
-          height: height,
-          fit: fit,
-          errorBuilder: (context, error, stackTrace) {
-            return placeholder ?? _defaultPlaceholder(width, height);
-          },
-        );
-      } else {
-        // Berkas lokal dari komputer lain tidak ada di komputer ini: tampilkan placeholder elegan
-        content = placeholder ?? _defaultPlaceholder(width, height);
-      }
+      final localPath = clean.startsWith('file://') ? clean.substring(7) : clean;
+      content = Image.file(
+        File(localPath),
+        width: width,
+        height: height,
+        fit: fit,
+        cacheWidth: resolvedCacheWidth,
+        errorBuilder: (context, error, stackTrace) {
+          return placeholder ?? _defaultPlaceholder(width, height);
+        },
+      );
     }
 
     if (borderRadius != null) {

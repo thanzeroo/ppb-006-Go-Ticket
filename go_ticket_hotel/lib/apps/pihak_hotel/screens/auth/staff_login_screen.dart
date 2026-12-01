@@ -199,12 +199,10 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
-                _selectedRoleIndex == 0
-                    ? 'Silakan masuk menggunakan Id petugas dan password terdaftar.'
-                    : 'Silakan masuk menggunakan Id petugas dan password terdaftar.',
+              const Text(
+                'Masuk dengan ID & password terdaftar.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   color: Color(0xFF64748B),
                   height: 1.4,
@@ -381,14 +379,19 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: const [
-            Text(
-              'Pilih Shift Tugas',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF0F172A),
+            Flexible(
+              child: Text(
+                'Pilih Shift Tugas',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            SizedBox(width: 8),
             Text(
               'Wajib Dipilih',
               style: TextStyle(
@@ -593,8 +596,15 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
 
         // 6 Digit PIN Boxes
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(6, (i) => _buildPinBox(i)),
+          children: List.generate(
+            6,
+            (i) => Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: i < 5 ? 6 : 0),
+                child: _buildPinBox(i),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 16),
 
@@ -618,7 +628,6 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
     final isFilled = controller.text.isNotEmpty;
 
     return Container(
-      width: 44,
       height: 48,
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFD),
@@ -789,12 +798,16 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 6),

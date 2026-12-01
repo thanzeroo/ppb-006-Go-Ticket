@@ -26,16 +26,19 @@ class AdminDashboardScreen extends StatefulWidget {
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   late int _currentTabIndex;
+  late final Set<int> _visitedTabs;
 
   @override
   void initState() {
     super.initState();
     _currentTabIndex = widget.initialTab;
+    _visitedTabs = {widget.initialTab};
   }
 
   void _onSelectTab(int index) {
     setState(() {
       _currentTabIndex = index;
+      _visitedTabs.add(index);
     });
   }
 
@@ -49,16 +52,26 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             // Header Top Bar yang konsisten di semua tab
             _buildTopAppBar(),
 
-            // IndexedStack untuk perpindahan tab yang cepat dan mulus
+            // Lazy-mounted IndexedStack untuk perpindahan tab ringan & cepat
             Expanded(
               child: IndexedStack(
                 index: _currentTabIndex,
                 children: [
-                  DashboardTab(onNavigateTab: _onSelectTab),
-                  const KeuanganTab(),
-                  const PromoTab(),
-                  const KelolaHotelTab(),
-                  const UserTab(),
+                  _visitedTabs.contains(0)
+                      ? DashboardTab(onNavigateTab: _onSelectTab)
+                      : const SizedBox.shrink(),
+                  _visitedTabs.contains(1)
+                      ? const KeuanganTab()
+                      : const SizedBox.shrink(),
+                  _visitedTabs.contains(2)
+                      ? const PromoTab()
+                      : const SizedBox.shrink(),
+                  _visitedTabs.contains(3)
+                      ? const KelolaHotelTab()
+                      : const SizedBox.shrink(),
+                  _visitedTabs.contains(4)
+                      ? const UserTab()
+                      : const SizedBox.shrink(),
                 ],
               ),
             ),
@@ -95,20 +108,26 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildLeftBranding() {
-    return Row(
-      children: [
-        _buildLogoIcon(),
-        const SizedBox(width: 10),
-        const Text(
-          'Super Admin',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
-            letterSpacing: 0.2,
+    return Expanded(
+      child: Row(
+        children: [
+          _buildLogoIcon(),
+          const SizedBox(width: 10),
+          const Flexible(
+            child: Text(
+              'Super Admin',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A),
+                letterSpacing: 0.2,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -142,12 +161,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           children: [
             Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
             SizedBox(width: 8),
-            Text('Keluar Akun',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Expanded(
+              child: Text('Keluar Akun',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            ),
           ],
         ),
         content: const Text(
-          'Apakah Anda yakin ingin keluar dari sesi Super Admin Go Ticket?',
+          'Keluar dari akun Super Admin?',
           style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
         ),
         actions: [

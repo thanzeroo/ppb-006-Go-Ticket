@@ -406,66 +406,77 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
-                onPressed: () => Navigator.pop(context),
-              ),
-              Container(
-                width: 32,
-                height: 32,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE0F7FA),
-                  borderRadius: BorderRadius.circular(8),
+          Expanded(
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
+                  onPressed: () => Navigator.pop(context),
                 ),
-                child: Image.asset(
-                  'assets/logo.png',
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.confirmation_number_rounded,
-                    color: Color(0xFF00B4D8),
-                    size: 18,
+                Container(
+                  width: 32,
+                  height: 32,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE0F7FA),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _isEditMode ? 'Kelola & Edit Hotel' : 'Input Hotel & Kamar',
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF0F172A),
+                  child: Image.asset(
+                    'assets/logo.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.confirmation_number_rounded,
+                      color: Color(0xFF00B4D8),
+                      size: 18,
                     ),
                   ),
-                  Row(
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF10B981),
-                          shape: BoxShape.circle,
+                      Text(
+                        _isEditMode ? 'Edit Hotel' : 'Tambah Hotel & Kamar',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF0F172A),
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _isEditMode
-                            ? 'Mode Edit: ${widget.hotelToEdit!.name}'
-                            : 'Pendaftaran Properti Baru',
-                        style: const TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
+                      Row(
+                        children: [
+                          Container(
+                            width: 5,
+                            height: 5,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF10B981),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              _isEditMode
+                                  ? widget.hotelToEdit!.name
+                                  : 'Properti Mitra Baru',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
@@ -517,7 +528,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
                     Text(
-                      'Section A: Informasi Legalitas\n& Profil Properti',
+                      'A. Profil Properti',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
@@ -527,7 +538,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Identitas badan usaha dan izin operasional pariwisata',
+                      'Identitas & alamat properti mitra',
                       style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
                     ),
                   ],
@@ -683,20 +694,27 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: const [
-                  Icon(Icons.location_on_rounded, size: 15, color: Color(0xFF007A94)),
-                  SizedBox(width: 6),
-                  Text(
-                    'Koordinat GPS & Google Maps',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
+              Expanded(
+                child: Row(
+                  children: const [
+                    Icon(Icons.location_on_rounded, size: 15, color: Color(0xFF007A94)),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Koordinat GPS & Maps',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 6),
               InkWell(
                 onTap: _showCoordinatesHelperDialog,
                 borderRadius: BorderRadius.circular(6),
@@ -895,29 +913,35 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           children: const [
             Icon(Icons.pin_drop_rounded, color: Color(0xFF00758F)),
             SizedBox(width: 8),
-            Text('Input Koordinat Google Maps',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            Expanded(
+              child: Text('Input Koordinat Maps',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Tempel link Google Maps atau format "Latitude, Longitude" langsung:',
-              style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: pasteCtrl,
-              decoration: InputDecoration(
-                hintText: 'Contoh: -8.691200, 115.168333 atau link Maps',
-                hintStyle: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Tempel link Google Maps atau "Latitude, Longitude":',
+                style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              TextField(
+                controller: pasteCtrl,
+                decoration: InputDecoration(
+                  hintText: 'Contoh: -8.691200, 115.168333',
+                  hintStyle: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -1105,13 +1129,17 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
             children: const [
               Icon(Icons.verified_outlined, size: 14, color: Color(0xFF007A94)),
               SizedBox(width: 6),
-              Text(
-                'Verifikasi Dokumen Badan Usaha\n(Kemeninves/BKPM)',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F172A),
-                  height: 1.2,
+              Expanded(
+                child: Text(
+                  'Dokumen Badan Usaha',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
+                    height: 1.2,
+                  ),
                 ),
               ),
             ],
@@ -1219,8 +1247,8 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           Row(
             children: [
               Expanded(
-                child: SizedBox(
-                  height: 42,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 42),
                   child: TextField(
                     controller: _facilityInputController,
                     textInputAction: TextInputAction.done,
@@ -1231,7 +1259,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                       color: Color(0xFF0F172A),
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Ketik fasilitas properti (misal: Kolam Renang, Gym)...',
+                      hintText: 'Ketik fasilitas (mis. Kolam Renang, Gym)...',
                       hintStyle: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
                       filled: true,
                       fillColor: const Color(0xFFF8FAFC),
@@ -1253,8 +1281,8 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              SizedBox(
-                height: 42,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 42),
                 child: ElevatedButton.icon(
                   onPressed: _addCustomFacility,
                   icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
@@ -1440,7 +1468,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Unggah Foto Hotel (Maksimal 1 Foto)',
+                      'Unggah Foto Hotel (1 Foto)',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -1449,7 +1477,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Ketuk untuk pilih dari kamera, galeri HP, atau masukkan URL foto',
+                      'Kamera, galeri, atau URL foto',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
                     ),
@@ -1697,13 +1725,20 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                 ),
                 onPressed: () {
                   final url = urlCtrl.text.trim();
-                  if (url.isNotEmpty) {
+                  if (url.startsWith('http://') || url.startsWith('https://')) {
                     setState(() => _photoUrls = [url]);
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Foto URL berhasil ditambahkan!'),
                         backgroundColor: Color(0xFF16A34A),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Masukkan URL valid (http:// atau https://)'),
+                        backgroundColor: Color(0xFFEF4444),
                       ),
                     );
                   }
@@ -1847,34 +1882,40 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF00758F),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'Tipe Kamar #$roomNumberStr',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF00758F),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Tipe Kamar #$roomNumberStr',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (room.nameController.text.trim().isNotEmpty)
-                    Text(
-                      room.nameController.text.trim(),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+                    const SizedBox(width: 8),
+                    if (room.nameController.text.trim().isNotEmpty)
+                      Expanded(
+                        child: Text(
+                          room.nameController.text.trim(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               if (_roomTypes.length > 1)
                 InkWell(
@@ -2118,20 +2159,27 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: const [
-                        Icon(Icons.payments_outlined, size: 14, color: Color(0xFF007A94)),
-                        SizedBox(width: 6),
-                        Text(
-                          'Alokasi Kuota & Skema Tarif',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
+                    Expanded(
+                      child: Row(
+                        children: const [
+                          Icon(Icons.payments_outlined, size: 14, color: Color(0xFF007A94)),
+                          SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'Alokasi Kuota & Tarif',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     SizedBox(
                       width: 85,
                       child: _buildInputBox(
@@ -2363,10 +2411,9 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           ),
           const SizedBox(height: 14),
 
-          // 3 Columns: Waktu Check-in, Waktu Check-out, Deposit Jaminan
+          // Check-in & Check-out + Deposit (2 baris agar tidak sempit/overflow)
           Row(
             children: [
-              // Waktu Check-in (showTimePicker bulat)
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2391,8 +2438,6 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-
-              // Waktu Check-out (showTimePicker bulat)
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2416,22 +2461,13 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-
-              // Deposit Jaminan (Format titik)
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Deposit Jaminan',
-                        style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B))),
-                    const SizedBox(height: 4),
-                    _buildPriceInputBox(controller: _depositController),
-                  ],
-                ),
-              ),
             ],
           ),
+          const SizedBox(height: 10),
+          const Text('Deposit Jaminan',
+              style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B))),
+          const SizedBox(height: 4),
+          _buildPriceInputBox(controller: _depositController),
           const SizedBox(height: 14),
 
           // Kebijakan Pembatalan Pesanan Tamu
@@ -2603,24 +2639,23 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
       final long = double.tryParse(_longitudeController.text.trim());
 
       // Unggah foto lokal ke Supabase Storage (hanya 1 foto sesuai ketentuan)
-      final List<String> finalPhotoUrls = [];
+      String? mainImage;
       for (final p in _photoUrls.take(1)) {
         if (_isLocalFile(p)) {
           final file = File(p.replaceFirst('file://', ''));
-          if (file.existsSync()) {
+          if (await file.exists()) {
             final uploaded = await HotelImageUploadService.instance.uploadFile(
               file,
-              prefix: 'hotel_galeri',
+              prefix: 'hotel_utama',
             );
             if (uploaded != null && uploaded.isNotEmpty) {
-              finalPhotoUrls.add(uploaded);
+              mainImage = uploaded;
               continue;
             }
           }
         }
-        finalPhotoUrls.add(p);
+        mainImage = p;
       }
-      final mainImage = finalPhotoUrls.isNotEmpty ? finalPhotoUrls.first : null;
 
       // Siapkan payload seluruh tipe kamar di Section D
       final List<Map<String, dynamic>> roomTypesPayload = [];
@@ -2671,7 +2706,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           latitude: lat,
           longitude: long,
           mainImageUrl: mainImage,
-          imageUrls: finalPhotoUrls,
+          imageUrls: const [],
           facilities: activeFacilities,
           ptName: _ptNameController.text.trim(),
           npwp: _npwpController.text.trim(),
@@ -2752,7 +2787,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           latitude: lat,
           longitude: long,
           mainImageUrl: mainImage,
-          imageUrls: finalPhotoUrls,
+          imageUrls: const [],
           roomTypes: roomTypesPayload,
           roomName: firstRoom != null ? firstRoom['name'] as String : null,
           roomCapacity:
@@ -2791,38 +2826,40 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
                   ),
                 ],
               ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Kredensial login administrator hotel untuk portal pihak hotel:',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF475569)),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFBBF7D0)),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Kredensial login administrator hotel:',
+                      style: TextStyle(fontSize: 11, color: Color(0xFF475569)),
                     ),
-                    child: Column(
-                      children: [
-                        _buildAdminCredentialItem('Email Admin', createdHotel.generatedAdminEmail!),
-                        const Divider(height: 14, color: Color(0xFFDCFCE7)),
-                        _buildAdminCredentialItem('Password', createdHotel.generatedAdminPassword!),
-                        const Divider(height: 14, color: Color(0xFFDCFCE7)),
-                        _buildAdminCredentialItem('ID Petugas', createdHotel.generatedAdminStaffId ?? '-'),
-                      ],
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0FDF4),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFBBF7D0)),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildAdminCredentialItem('Email Admin', createdHotel.generatedAdminEmail!),
+                          const Divider(height: 14, color: Color(0xFFDCFCE7)),
+                          _buildAdminCredentialItem('Password', createdHotel.generatedAdminPassword!),
+                          const Divider(height: 14, color: Color(0xFFDCFCE7)),
+                          _buildAdminCredentialItem('ID Petugas', createdHotel.generatedAdminStaffId ?? '-'),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Simpan atau salin kredensial di atas untuk diserahkan kepada pihak mitra hotel.',
-                    style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Simpan atau salin kredensial ini untuk pihak hotel.',
+                      style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                    ),
+                  ],
+                ),
               ),
               actions: [
                 ElevatedButton.icon(
@@ -2857,7 +2894,7 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  'Berhasil! Mitra hotel baru dengan \${roomTypesPayload.length} tipe kamar berhasil disimpan ke database.'),
+                  'Hotel baru dengan ${roomTypesPayload.length} tipe kamar berhasil disimpan.'),
               backgroundColor: const Color(0xFF00758F),
             ),
           );
@@ -2886,9 +2923,13 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           label,
           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
         ),
-        SelectableText(
-          value,
-          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SelectableText(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+          ),
         ),
       ],
     );
@@ -2906,39 +2947,41 @@ class _InputHotelScreenState extends State<InputHotelScreen> {
           top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
         ),
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 46,
-        child: ElevatedButton.icon(
-          onPressed: _isSubmitting ? null : _submitForm,
-          icon: _isSubmitting
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : const Icon(Icons.cloud_done_rounded, size: 18, color: Colors.white),
-          label: Text(
-            _isSubmitting
-                ? 'Menyimpan ke Database...'
-                : (_isEditMode
-                    ? 'Simpan Perubahan Hotel ➔'
-                    : 'Lanjutkan & Daftarkan Hotel ➔'),
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 46),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: _isSubmitting ? null : _submitForm,
+            icon: _isSubmitting
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.cloud_done_rounded, size: 18, color: Colors.white),
+            label: Text(
+              _isSubmitting
+                  ? 'Menyimpan...'
+                  : (_isEditMode ? 'Simpan Perubahan' : 'Daftarkan Hotel'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
             ),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00758F),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00758F),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              elevation: 0,
             ),
-            elevation: 0,
           ),
         ),
       ),

@@ -181,23 +181,24 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Lupa Kata Sandi', style: TextStyle(fontSize: 16)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Masukkan email atau nomor WhatsApp terdaftar. Kami akan '
-              'mengirim tautan untuk mengatur ulang kata sandi.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              decoration: const InputDecoration(
-                hintText: 'nama@gmail.com / 0812xxxx',
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Masukkan email atau nomor WhatsApp untuk reset kata sandi.',
+                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctrl,
+                decoration: const InputDecoration(
+                  hintText: 'nama@gmail.com / 0812xxxx',
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -448,15 +449,19 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildInputLabel('Kata Sandi'),
-            GestureDetector(
-              onTap: _showForgotPassword,
-              child: const Text(
-                'Lupa Kata Sandi?',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF00A8E8),
+            Expanded(child: _buildInputLabel('Kata Sandi')),
+            Flexible(
+              child: GestureDetector(
+                onTap: _showForgotPassword,
+                child: const Text(
+                  'Lupa Kata Sandi?',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF00A8E8),
+                  ),
                 ),
               ),
             ),
@@ -737,12 +742,16 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),

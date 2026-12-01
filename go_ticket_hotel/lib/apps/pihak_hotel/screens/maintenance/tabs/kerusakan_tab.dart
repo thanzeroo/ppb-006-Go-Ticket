@@ -30,7 +30,11 @@ class _KerusakanTabState extends State<KerusakanTab> {
   }
 
   void _onStoreChanged() {
-    if (mounted) _loadData();
+    if (!mounted) return;
+    final storeTickets = HotelOperationsStore.instance.damageTickets;
+    if (storeTickets.length != _tickets.length) {
+      _loadData();
+    }
   }
 
   @override
@@ -286,20 +290,27 @@ class _KerusakanTabState extends State<KerusakanTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Text(
-                    t.roomNumber != null ? '#KMR-${t.roomNumber}' : '#TKT-${t.id}',
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF00758F)),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: priorityBg, borderRadius: BorderRadius.circular(6)),
-                    child: Text(t.priority.displayName, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: priorityColor)),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        t.roomNumber != null ? '#KMR-${t.roomNumber}' : '#TKT-${t.id}',
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF00758F)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(color: priorityBg, borderRadius: BorderRadius.circular(6)),
+                      child: Text(t.priority.displayName, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: priorityColor)),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(10)),
@@ -345,7 +356,14 @@ class _KerusakanTabState extends State<KerusakanTab> {
                     children: [
                       const Icon(Icons.bed_outlined, size: 14, color: Color(0xFF0284C7)),
                       const SizedBox(width: 6),
-                      Text('Kamar #${t.roomNumber} • ${t.category}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                      Expanded(
+                        child: Text(
+                          'Kamar #${t.roomNumber} • ${t.category}',
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
                   ),
                 if (t.roomNumber != null) const SizedBox(height: 4),
@@ -353,7 +371,14 @@ class _KerusakanTabState extends State<KerusakanTab> {
                   children: [
                     const Icon(Icons.person_outline, size: 14, color: Color(0xFF64748B)),
                     const SizedBox(width: 6),
-                    Text('Pelapor: ${t.reportedByName}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                    Expanded(
+                      child: Text(
+                        'Pelapor: ${t.reportedByName}',
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
                 if (t.assignedToName != null) ...[
@@ -362,7 +387,14 @@ class _KerusakanTabState extends State<KerusakanTab> {
                     children: [
                       const Icon(Icons.engineering_outlined, size: 14, color: Color(0xFF00758F)),
                       const SizedBox(width: 6),
-                      Text('Dikerjakan: ${t.assignedToName}', style: const TextStyle(fontSize: 11, color: Color(0xFF00758F), fontWeight: FontWeight.w600)),
+                      Expanded(
+                        child: Text(
+                          'Dikerjakan: ${t.assignedToName}',
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF00758F), fontWeight: FontWeight.w600),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -372,9 +404,13 @@ class _KerusakanTabState extends State<KerusakanTab> {
                   children: [
                     const Icon(Icons.access_time_rounded, size: 13, color: Color(0xFF0284C7)),
                     const SizedBox(width: 6),
-                    Text(
-                      'Waktu Submit Lapor: ${t.createdAt.day}/${t.createdAt.month}/${t.createdAt.year} • ${t.createdAt.hour.toString().padLeft(2, '0')}:${t.createdAt.minute.toString().padLeft(2, '0')} WIB',
-                      style: const TextStyle(fontSize: 11, color: Color(0xFF00758F), fontWeight: FontWeight.w700),
+                    Expanded(
+                      child: Text(
+                        'Waktu Lapor: ${t.createdAt.day}/${t.createdAt.month}/${t.createdAt.year} • ${t.createdAt.hour.toString().padLeft(2, '0')}:${t.createdAt.minute.toString().padLeft(2, '0')} WIB',
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF00758F), fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -520,13 +556,21 @@ class _KerusakanTabState extends State<KerusakanTab> {
             children: [
               Icon(icon, size: 16, color: const Color(0xFF00758F)),
               if (badgeText != null) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(8),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      badgeText,
+                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: badgeTextColor),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  child: Text(badgeText, style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: badgeTextColor)),
                 ),
               ] else if (hasDot) ...[
                 Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF94A3B8), shape: BoxShape.circle)),

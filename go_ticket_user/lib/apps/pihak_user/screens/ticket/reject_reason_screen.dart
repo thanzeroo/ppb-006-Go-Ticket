@@ -122,12 +122,18 @@ class _RejectReasonScreenState extends State<RejectReasonScreen> {
           children: const [
             Icon(Icons.warning_amber_rounded, color: Colors.red, size: 24),
             SizedBox(width: 8),
-            Text('Konfirmasi Reject', style: TextStyle(fontWeight: FontWeight.w700)),
+            Expanded(
+              child: Text('Konfirmasi Pembatalan',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
           ],
         ),
-        content: const Text(
-          'Apakah Anda yakin ingin me-reject / membatalkan pesanan ini? '
-          'Status pesanan Anda akan diubah menjadi Dibatalkan.',
+        content: const SingleChildScrollView(
+          child: Text(
+            'Batalkan pesanan ini? Status akan berubah menjadi Dibatalkan.',
+          ),
         ),
         actions: [
           TextButton(
@@ -225,21 +231,26 @@ class _RejectReasonScreenState extends State<RejectReasonScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'Kode: $_bookingCode',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF2563EB),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Kode: $_bookingCode',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF2563EB),
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -247,6 +258,7 @@ class _RejectReasonScreenState extends State<RejectReasonScreen> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.check_circle, size: 12, color: Color(0xFF16A34A)),
                     const SizedBox(width: 4),
@@ -398,12 +410,16 @@ class _RejectReasonScreenState extends State<RejectReasonScreen> {
             children: const [
               Icon(Icons.edit_note, color: GT.teal, size: 18),
               SizedBox(width: 6),
-              Text(
-                'Ketik Alasan Lainnya Secara Manual:',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: GT.ink,
+              Expanded(
+                child: Text(
+                  'Alasan Lainnya:',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: GT.ink,
+                  ),
                 ),
               ),
             ],
@@ -453,8 +469,7 @@ class _RejectReasonScreenState extends State<RejectReasonScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Perhatian: Me-reject pesanan ini akan membatalkan reservasi dan e-tiket kamar hotel Anda. '
-              'Tindakan ini tidak dapat dibatalkan kembali.',
+              'Pembatalan bersifat permanen dan e-tiket akan hangus.',
               style: GoogleFonts.inter(
                 fontSize: 12,
                 color: const Color(0xFF991B1B),

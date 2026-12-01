@@ -122,6 +122,8 @@ class PaymentSuccessScreen extends StatelessWidget {
                               bg: Colors.white, fg: GT.ink),
                           const SizedBox(height: 4),
                           Text(a.hotelName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 15,
@@ -156,12 +158,16 @@ class PaymentSuccessScreen extends StatelessWidget {
                     const Icon(Icons.receipt_long_outlined,
                         color: GT.teal, size: 18),
                     const SizedBox(width: 8),
-                    const Text('Bukti Pembayaran QRIS',
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: GT.ink)),
-                    const Spacer(),
+                    const Expanded(
+                      child: Text('Bukti Pembayaran QRIS',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: GT.ink)),
+                    ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
@@ -178,7 +184,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   const Divider(height: 20),
                   _payRow('No. Referensi', trxRef),
                   _payRow('Kode Booking', bookingCode),
-                  _payRow('Metode', 'QRIS'),
+                  _payRow('Metode', a.paymentMethod),
                   _payRow('Nominal Dibayar', rp(a.total)),
                   _payRow('Tanggal', stamp),
                   _payRow('Status', 'Pembayaran Dikonfirmasi'),
@@ -197,11 +203,16 @@ class PaymentSuccessScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                                 color: GT.ink)),
                       ),
-                      Text(rp(a.total),
-                          style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: GT.teal)),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(rp(a.total),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: GT.teal)),
+                      ),
                     ]),
                   ),
                 ],
@@ -281,12 +292,11 @@ class PaymentSuccessScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _note(Icons.mark_email_read_outlined, 'E-Tiket Siap Digunakan',
-                      'Bukti reservasi resmi telah dikirim ke '
-                          '${a.email.isEmpty ? 'email Anda' : a.email} dan akun WhatsApp aktif Anda.'),
+                  _note(Icons.mark_email_read_outlined, 'E-Tiket Aktif',
+                      'Dikirim ke ${a.email.isEmpty ? 'email' : a.email} & WhatsApp Anda.'),
                   const SizedBox(height: 10),
-                  _note(Icons.info_outline, 'Kebijakan Check-In',
-                      'Check-in dibuka mulai pukul 14:00 WITA. Siapkan kartu identitas (KTP/Paspor) serta deposit kunci saat tiba di area lobi utama resor.'),
+                  _note(Icons.info_outline, 'Check-In',
+                      'Check-in mulai 14:00. Siapkan KTP/Paspor saat tiba.'),
                 ],
               ),
             ),
@@ -368,11 +378,15 @@ class PaymentSuccessScreen extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: GT.muted)),
             Text(v,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: GT.ink)),
             Text(s,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 10, color: GT.muted)),
           ],
         ),
@@ -384,11 +398,17 @@ class PaymentSuccessScreen extends StatelessWidget {
           Expanded(
               child: Text(l,
                   style: const TextStyle(fontSize: 12, color: GT.muted))),
-          Text(v,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: GT.ink)),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(v,
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: GT.ink)),
+          ),
         ]),
       );
 

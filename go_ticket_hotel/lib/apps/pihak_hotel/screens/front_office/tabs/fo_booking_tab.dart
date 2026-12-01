@@ -161,7 +161,7 @@ class _FoBookingTabState extends State<FoBookingTab> {
               child: Row(
                 children: [
                   _buildFilterPill(
-                    title: 'Menunggu Scan E-Tiket',
+                    title: 'Menunggu Scan',
                     badgeCount: waitingScanCount,
                     index: 0,
                     subtitle: 'Sudah Bayar',
@@ -171,7 +171,7 @@ class _FoBookingTabState extends State<FoBookingTab> {
                     title: 'Disetujui',
                     count: approvedCount,
                     index: 1,
-                    subtitle: 'Tiket Terverifikasi',
+                    subtitle: 'Terverifikasi',
                   ),
                   const SizedBox(width: 8),
                   _buildFilterPill(
@@ -228,21 +228,22 @@ class _FoBookingTabState extends State<FoBookingTab> {
                       const SizedBox(height: 12),
                       Text(
                         _bookingFilterIndex == 0
-                            ? 'Tidak ada tiket yang menunggu verifikasi'
+                            ? 'Belum ada tiket menunggu'
                             : (_bookingFilterIndex == 1
-                                ? 'Belum ada tiket yang disetujui / diverifikasi'
-                                : 'Tidak ada data reservasi ditemukan'),
+                                ? 'Belum ada tiket disetujui'
+                                : 'Data reservasi kosong'),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF64748B),
                         ),
+                        textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         _bookingFilterIndex == 0
-                            ? 'Semua reservasi tamu yang sudah bayar telah diverifikasi.'
-                            : 'Gunakan tombol Scan Tiket untuk memverifikasi tamu.',
+                            ? 'Semua tiket sudah diverifikasi.'
+                            : 'Gunakan Scan Tiket untuk verifikasi.',
                         style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
                         textAlign: TextAlign.center,
                       ),
@@ -391,44 +392,56 @@ class _FoBookingTabState extends State<FoBookingTab> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      isVerified
-                          ? Icons.check_circle_rounded
-                          : (isPaid ? Icons.payment_rounded : Icons.schedule_rounded),
-                      size: 16,
-                      color: isVerified
-                          ? const Color(0xFF00758F)
-                          : (isPaid ? const Color(0xFF16A34A) : const Color(0xFFD97706)),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      b.bookingCode,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isVerified
+                            ? Icons.check_circle_rounded
+                            : (isPaid ? Icons.payment_rounded : Icons.schedule_rounded),
+                        size: 16,
+                        color: isVerified
+                            ? const Color(0xFF00758F)
+                            : (isPaid ? const Color(0xFF16A34A) : const Color(0xFFD97706)),
                       ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: isVerified
-                        ? const Color(0xFF007A87)
-                        : (isPaid ? const Color(0xFF16A34A) : const Color(0xFFFEF3C7)),
-                    borderRadius: BorderRadius.circular(8),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          b.bookingCode,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    isVerified
-                        ? 'Disetujui • E-Tiket Valid'
-                        : (isPaid ? 'Sudah Bayar • Menunggu Scan' : 'Menunggu Bayar'),
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: (isVerified || isPaid) ? Colors.white : const Color(0xFFB45309),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isVerified
+                          ? const Color(0xFF007A87)
+                          : (isPaid ? const Color(0xFF16A34A) : const Color(0xFFFEF3C7)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      isVerified
+                          ? 'Terverifikasi'
+                          : (isPaid ? 'Siap Scan' : 'Belum Bayar'),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: (isVerified || isPaid) ? Colors.white : const Color(0xFFB45309),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
@@ -495,8 +508,10 @@ class _FoBookingTabState extends State<FoBookingTab> {
                           onPressed: () => _openCameraScanner(b),
                           icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
                           label: const Text(
-                            'Scan Kamera & Konfirmasi',
+                            'Scan & Konfirmasi',
                             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF00C2FF),
@@ -521,6 +536,8 @@ class _FoBookingTabState extends State<FoBookingTab> {
                           child: const Text(
                             'Verifikasi',
                             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF007A87)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),
@@ -538,12 +555,16 @@ class _FoBookingTabState extends State<FoBookingTab> {
                             children: const [
                               Icon(Icons.verified, size: 16, color: Color(0xFF16A34A)),
                               SizedBox(width: 6),
-                              Text(
-                                'E-Tiket Tamu Terverifikasi & Disetujui',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF16A34A),
+                              Flexible(
+                                child: Text(
+                                  'E-Tiket Terverifikasi',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF16A34A),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],

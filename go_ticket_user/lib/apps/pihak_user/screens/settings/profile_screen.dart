@@ -344,9 +344,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(i, size: 18, color: GT.ink),
             const SizedBox(width: 6),
-            Text(t,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w700, color: GT.ink)),
+            Flexible(
+              child: Text(t,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, color: GT.ink)),
+            ),
           ]),
         ),
       ),

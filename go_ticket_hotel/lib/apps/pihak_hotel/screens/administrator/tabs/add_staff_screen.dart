@@ -233,18 +233,21 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
               Icon(Icons.check_circle_rounded,
                   color: Color(0xFF10B981), size: 28),
               SizedBox(width: 10),
-              Text('Akun Berhasil Dibuat!',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              Expanded(
+                child: Text('Akun Berhasil Dibuat!',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              ),
             ],
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Akun karyawan untuk $name telah tersimpan di database.',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
-              ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Akun $name tersimpan di database.',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                ),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(12),
@@ -278,7 +281,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     color: Color(0xFF0284C7),
                     fontWeight: FontWeight.w600),
               ),
-            ],
+              ],
+            ),
           ),
           actions: [
             ElevatedButton(
@@ -309,19 +313,26 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF64748B)),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF64748B)),
+          ),
         ),
-        Text(
-          value,
-          style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A)),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A)),
+            textAlign: TextAlign.right,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
     );
@@ -358,13 +369,17 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
               errorBuilder: (context, error, stackTrace) => const SizedBox(),
             ),
             const SizedBox(width: 8),
-            const Text(
-              'Tambah Karyawan Hotel',
-              style: TextStyle(
-                color: Color(0xFF0F172A),
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+            const Flexible(
+              child: Text(
+                'Tambah Karyawan Hotel',
+                style: TextStyle(
+                  color: Color(0xFF0F172A),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -410,19 +425,26 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: const [
-              Icon(Icons.shield_outlined, size: 15, color: Color(0xFF0284C7)),
-              SizedBox(width: 6),
-              Text(
-                'Sistem Manajemen Akun Staf Hotel',
-                style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0369A1)),
-              ),
-            ],
+          Expanded(
+            child: Row(
+              children: const [
+                Icon(Icons.shield_outlined, size: 15, color: Color(0xFF0284C7)),
+                SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Manajemen Akun Staf',
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0369A1)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
@@ -430,7 +452,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Text(
-              'Otoritas Admin',
+              'Admin',
               style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.bold,
@@ -532,12 +554,16 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
             const SizedBox(width: 8),
             Icon(icon, size: 16, color: const Color(0xFF475569)),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A)),
+            Flexible(
+              child: Text(
+                label,
+                style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F172A)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -549,8 +575,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   Widget _buildRoleDepartmentCard() {
     return _buildSectionContainer(
       icon: Icons.supervised_user_circle_outlined,
-      title: 'Pilih Role Jabatan Karyawan',
-      subtitle: 'Pihak hotel terbagi menjadi 3 roles operasional terpadu',
+      title: 'Role Jabatan',
+      subtitle: 'Pilih salah satu role operasional hotel',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -558,9 +584,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           _buildRoleOption(
             index: 0,
             title: 'Staf (Front Office)',
-            dept: 'Departemen Front Desk & Resepsionis',
-            desc:
-                'Bertugas melakukan konfirmasi Check-In / Check-Out tamu, alokasi kamar fisik, dan verifikasi e-tiket booking.',
+            dept: 'Front Desk & Resepsionis',
+            desc: 'Check-In / Check-Out tamu dan verifikasi e-tiket.',
             icon: Icons.desk_rounded,
           ),
           const SizedBox(height: 10),
@@ -569,9 +594,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           _buildRoleOption(
             index: 1,
             title: 'Maintenance',
-            dept: 'Departemen Engineering & Housekeeping',
-            desc:
-                'Bertugas mengelola kebersihan kamar (Housekeeping), inspeksi sanitasi, dan menindaklanjuti laporan kerusakan fasilitas hotel.',
+            dept: 'Engineering & Housekeeping',
+            desc: 'Kebersihan kamar dan tindak lanjut laporan kerusakan.',
             icon: Icons.build_circle_outlined,
           ),
           const SizedBox(height: 10),
@@ -580,9 +604,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           _buildRoleOption(
             index: 2,
             title: 'Administrator',
-            dept: 'Manajemen Hotel & Keuangan (Maks. 3 Akun)',
-            desc:
-                'Memiliki akses penuh mengelola akun staf, master kamar, tarif, dan laporan keuangan hotel.',
+            dept: 'Manajemen & Keuangan (Maks. 3 Akun)',
+            desc: 'Kelola staf, kamar, tarif, dan laporan keuangan hotel.',
             icon: Icons.admin_panel_settings_outlined,
           ),
           const SizedBox(height: 16),
@@ -703,12 +726,16 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     children: [
                       Icon(icon, size: 16, color: const Color(0xFF007A87)),
                       const SizedBox(width: 6),
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -744,9 +771,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
   Widget _buildCredentialsSecurityCard() {
     return _buildSectionContainer(
       icon: Icons.lock_outline_rounded,
-      title: 'Akun Login & Kredensial Masuk',
-      subtitle:
-          'Administrator membuatkan ID Petugas & Kata Sandi untuk staf/maintenance',
+      title: 'Akun Login Staf',
+      subtitle: 'Buat ID Petugas & kata sandi masuk',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -754,7 +780,8 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildFieldLabel('ID Petugas (Digunakan Saat Login) *'),
+              Expanded(child: _buildFieldLabel('ID Petugas (Login) *')),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {
                   setState(() {
@@ -769,12 +796,13 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: const [
                       Icon(Icons.auto_awesome,
                           size: 11, color: Color(0xFF0284C7)),
                       SizedBox(width: 4),
                       Text(
-                        'Buat ID Otomatis',
+                        'ID Otomatis',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.bold,
@@ -1008,10 +1036,14 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                       children: const [
                         Icon(Icons.person_add_alt_1_rounded, size: 18),
                         SizedBox(width: 8),
-                        Text(
-                          'Simpan & Daftarkan Karyawan',
-                          style: TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.bold),
+                        Flexible(
+                          child: Text(
+                            'Simpan Karyawan',
+                            style: TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.bold),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),

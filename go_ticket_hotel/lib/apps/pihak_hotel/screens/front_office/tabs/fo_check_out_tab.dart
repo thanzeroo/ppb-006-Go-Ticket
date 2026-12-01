@@ -206,19 +206,23 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
                       children: [
                         const Icon(Icons.timer_off_outlined, color: Color(0xFFB45309), size: 18),
                         const SizedBox(width: 8),
-                        Text(
-                          'Masa Menginap Habis Hari Ini (${dueTodayGuests.length} Tamu)',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF92400E),
+                        Expanded(
+                          child: Text(
+                            'Jatuh Tempo Hari Ini (${dueTodayGuests.length} Tamu)',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF92400E),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Tamu di bawah ini durasinya habis hari ini dan tidak mengajukan perpanjangan:',
+                      'Durasi menginap selesai hari ini:',
                       style: TextStyle(fontSize: 11, color: Color(0xFFB45309)),
                     ),
                     const SizedBox(height: 10),
@@ -255,23 +259,30 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    g.customerName,
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF0F172A),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      g.customerName,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF0F172A),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
-                                  Text(
-                                    '${g.bookingCode} • ${g.roomTypeName}',
-                                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                                  ),
-                                ],
+                                    Text(
+                                      '${g.bookingCode} • ${g.roomTypeName}',
+                                      style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
+                              const SizedBox(width: 8),
                               ElevatedButton(
                                 onPressed: () => _processNormalCheckout(g),
                                 style: ElevatedButton.styleFrom(
@@ -461,39 +472,52 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.meeting_room_rounded, size: 16, color: Color(0xFF0284C7)),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Kamar #${rec.roomNumber} (Lt. ${rec.floorNumber})',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                Expanded(
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(badgeIcon, size: 12, color: badgeFg),
-                      const SizedBox(width: 4),
-                      Text(
-                        rec.typeLabel,
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: badgeFg),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.meeting_room_rounded, size: 16, color: Color(0xFF0284C7)),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Kamar #${rec.roomNumber} (Lt. ${rec.floorNumber})',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(badgeIcon, size: 12, color: badgeFg),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            rec.typeLabel,
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: badgeFg),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -503,19 +527,30 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  rec.guestName,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                Expanded(
+                  child: Text(
+                    rec.guestName,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                Text(
-                  rec.bookingCode,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    rec.bookingCode,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
             Text(
               rec.roomTypeName,
               style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 6),
 
@@ -523,9 +558,13 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
               children: [
                 const Icon(Icons.access_time_rounded, size: 13, color: Color(0xFF94A3B8)),
                 const SizedBox(width: 4),
-                Text(
-                  'Waktu Keluar: $timeStr',
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                Expanded(
+                  child: Text(
+                    'Waktu Keluar: $timeStr',
+                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -559,19 +598,31 @@ class _FoCheckOutTabState extends State<FoCheckOutTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Petugas: ${rec.processedBy}',
-                  style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
+                Expanded(
+                  child: Text(
+                    'Petugas: ${rec.processedBy}',
+                    style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                Row(
-                  children: const [
-                    Icon(Icons.cleaning_services, size: 12, color: Color(0xFF0284C7)),
-                    SizedBox(width: 4),
-                    Text(
-                      'Diteruskan ke Housekeeping',
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF0284C7)),
-                    ),
-                  ],
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(Icons.cleaning_services, size: 12, color: Color(0xFF0284C7)),
+                      SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'Ke Housekeeping',
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF0284C7)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

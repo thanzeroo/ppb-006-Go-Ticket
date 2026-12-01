@@ -72,7 +72,7 @@ class _PengaturanTabState extends State<PengaturanTab> {
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
-          return Padding(
+          return SingleChildScrollView(
             padding: EdgeInsets.only(
               left: 24,
               right: 24,
@@ -193,7 +193,7 @@ class _PengaturanTabState extends State<PengaturanTab> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Keluar dari Akun?'),
         content: const Text(
-            'Anda akan keluar dari sesi ini dan perlu masuk kembali untuk memesan.'),
+            'Anda perlu masuk kembali untuk melanjutkan pemesanan.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -256,16 +256,16 @@ class _PengaturanTabState extends State<PengaturanTab> {
                   _buildMenuCard([
                     _buildMenuItem(
                       icon: Icons.person_outline,
-                      title: 'Edit Profil Saya',
-                      subtitle: 'Ubah nama, nomor HP & tanggal lahir',
+                      title: 'Edit Profil',
+                      subtitle: 'Nama, nomor HP & tanggal lahir',
                       onTap: () => _go(const ProfileScreen()),
                     ),
                     const Divider(
                         height: 1, indent: 56, color: Color(0xFFF1F5F9)),
                     _buildMenuItem(
                       icon: Icons.people_outline,
-                      title: 'Data Tamu Tersimpan',
-                      subtitle: 'Isi cepat data penumpang & tamu hotel',
+                      title: 'Tamu Tersimpan',
+                      subtitle: 'Isi cepat data tamu saat pesan',
                       badge: '$_savedGuestsCount Tamu',
                       badgeColor: const Color(0xFF00B4D8),
                       onTap: () => _go(const SavedGuestsScreen()),
@@ -274,8 +274,8 @@ class _PengaturanTabState extends State<PengaturanTab> {
                         height: 1, indent: 56, color: Color(0xFFF1F5F9)),
                     _buildMenuItem(
                       icon: Icons.lock_outline,
-                      title: 'Keamanan Akun & Kata Sandi',
-                      subtitle: 'Ganti password & otentikasi 2 langkah',
+                      title: 'Keamanan & Sandi',
+                      subtitle: 'Ganti sandi & autentikasi 2FA',
                       onTap: () => _go(const SecurityScreen()),
                     ),
                   ]),
@@ -284,8 +284,8 @@ class _PengaturanTabState extends State<PengaturanTab> {
                   _buildMenuCard([
                     _buildMenuItem(
                       icon: Icons.receipt_long_outlined,
-                      title: 'Riwayat Pesanan & E-Tiket Saya',
-                      subtitle: 'Akses tiket aktif, voucher hotel & invoice',
+                      title: 'Pesanan & E-Tiket',
+                      subtitle: 'Tiket aktif & invoice menginap',
                       onTap: () {
                         PesananTab.subTabNotifier.value = 0;
                         CustomerDashboardScreen.tabNotifier.value = 2;
@@ -295,8 +295,8 @@ class _PengaturanTabState extends State<PengaturanTab> {
                         height: 1, indent: 56, color: Color(0xFFF1F5F9)),
                     _buildMenuItem(
                       icon: Icons.favorite_outline,
-                      title: 'Penginapan Tersimpan',
-                      subtitle: 'Daftar villa & resort favorit Anda',
+                      title: 'Hotel Tersimpan',
+                      subtitle: 'Daftar favorit Anda',
                       badge: '$_savedHotelsCount Hotel',
                       badgeColor: const Color(0xFF00B4D8),
                       onTap: () {
@@ -308,8 +308,8 @@ class _PengaturanTabState extends State<PengaturanTab> {
                         height: 1, indent: 56, color: Color(0xFFF1F5F9)),
                     _buildMenuItem(
                       icon: Icons.local_offer_outlined,
-                      title: 'Voucher & Promo Saya',
-                      subtitle: 'Diskon eksklusif & kupon spesial',
+                      title: 'Voucher & Promo',
+                      subtitle: 'Kupon diskon spesial Anda',
                       badge: '$_voucherCount Baru',
                       badgeColor: const Color(0xFF00B4D8),
                       onTap: () => _go(const VoucherScreen()),
@@ -642,6 +642,8 @@ class _PengaturanTabState extends State<PengaturanTab> {
         ),
         title: Text(
           title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.inter(
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -650,6 +652,8 @@ class _PengaturanTabState extends State<PengaturanTab> {
         ),
         subtitle: Text(
           subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.inter(
             fontSize: 11,
             color: const Color(0xFF64748B),

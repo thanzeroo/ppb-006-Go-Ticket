@@ -45,7 +45,9 @@ class _PesananTabState extends State<PesananTab>
     _bookingsFuture = _fetchBookings();
     _tabController = TabController(length: 5, vsync: this);
     _tabController.addListener(() {
-      setState(() {});
+      if (!_tabController.indexIsChanging && mounted) {
+        setState(() {});
+      }
     });
 
     _subPageController =
@@ -295,51 +297,59 @@ class _PesananTabState extends State<PesananTab>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/logo.png',
-                        height: 28,
-                        errorBuilder: (_, _, _) => Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF00B4D8),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: const Text(
-                                'GO',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 12,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/logo.png',
+                          height: 28,
+                          errorBuilder: (_, _, _) => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF00B4D8),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: const Text(
+                                  'GO',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'GoTicket',
-                              style: GoogleFonts.inter(
-                                color: const Color(0xFF111827),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
+                              const SizedBox(width: 5),
+                              Text(
+                                'GoTicket',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF111827),
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                ),
                               ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Pemesanan',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF111827),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Pemesanan',
-                        style: GoogleFonts.inter(
-                          color: const Color(0xFF111827),
-                          fontWeight: FontWeight.w700,
-                          fontSize: 18,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Row(
                     children: [
                       UserAvatar(
@@ -665,49 +675,63 @@ class _PesananTabState extends State<PesananTab>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: dotColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        statusText,
-                        style: GoogleFonts.inter(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: statusColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  InkWell(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: b.bookingCode));
-                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('ID ${b.bookingCode} berhasil disalin!'),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
+                  Expanded(
                     child: Row(
                       children: [
-                        Text(
-                          'ID: ${b.bookingCode}',
-                          style: GoogleFonts.inter(
-                              fontSize: 12, color: const Color(0xFF6B7280)),
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: dotColor,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                        const SizedBox(width: 4),
-                        const Icon(Icons.copy_outlined,
-                            size: 14, color: Color(0xFF9CA3AF)),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            statusText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: InkWell(
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: b.bookingCode));
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('ID ${b.bookingCode} disalin!'),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'ID: ${b.bookingCode}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                  fontSize: 12, color: const Color(0xFF6B7280)),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.copy_outlined,
+                              size: 14, color: Color(0xFF9CA3AF)),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -723,18 +747,26 @@ class _PesananTabState extends State<PesananTab>
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
-                          b.hotelImageUrl ?? '',
-                          width: 80,
-                          height: 70,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
-                            width: 80,
-                            height: 70,
-                            color: const Color(0xFFE5E7EB),
-                            child: const Icon(Icons.hotel, color: Colors.grey),
-                          ),
-                        ),
+                        child: (b.hotelImageUrl ?? '').trim().isEmpty
+                            ? Container(
+                                width: 80,
+                                height: 70,
+                                color: const Color(0xFFE5E7EB),
+                                child: const Icon(Icons.hotel, color: Colors.grey),
+                              )
+                            : Image.network(
+                                b.hotelImageUrl!,
+                                width: 80,
+                                height: 70,
+                                fit: BoxFit.cover,
+                                cacheWidth: 240,
+                                errorBuilder: (_, _, _) => Container(
+                                  width: 80,
+                                  height: 70,
+                                  color: const Color(0xFFE5E7EB),
+                                  child: const Icon(Icons.hotel, color: Colors.grey),
+                                ),
+                              ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -775,11 +807,15 @@ class _PesananTabState extends State<PesananTab>
                                 const Icon(Icons.calendar_today,
                                     size: 12, color: Color(0xFF9CA3AF)),
                                 const SizedBox(width: 4),
-                                Text(
-                                  dates,
-                                  style: GoogleFonts.inter(
-                                      fontSize: 12,
-                                      color: const Color(0xFF6B7280)),
+                                Expanded(
+                                  child: Text(
+                                    dates,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.inter(
+                                        fontSize: 12,
+                                        color: const Color(0xFF6B7280)),
+                                  ),
                                 ),
                               ],
                             ),
@@ -803,7 +839,9 @@ class _PesananTabState extends State<PesananTab>
                             icon: const Icon(Icons.receipt_long,
                                 size: 15, color: Color(0xFF00B4D8)),
                             label: Text(
-                              'Detail Reservasi',
+                              'Detail',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -813,7 +851,8 @@ class _PesananTabState extends State<PesananTab>
                               side: const BorderSide(color: Color(0xFF00B4D8)),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8)),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 10),
                             ),
                           ),
                         ),
@@ -827,7 +866,9 @@ class _PesananTabState extends State<PesananTab>
                             ),
                             icon: const Icon(Icons.qr_code, size: 15),
                             label: Text(
-                              'Lihat E-Tiket',
+                              'E-Tiket',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                   fontSize: 12, fontWeight: FontWeight.w700),
                             ),
@@ -836,7 +877,8 @@ class _PesananTabState extends State<PesananTab>
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8)),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 10),
                               elevation: 0,
                             ),
                           ),
@@ -856,7 +898,9 @@ class _PesananTabState extends State<PesananTab>
                             icon: const Icon(Icons.receipt_long,
                                 size: 15, color: Color(0xFF00B4D8)),
                             label: Text(
-                              'Detail Reservasi',
+                              'Detail',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -866,7 +910,8 @@ class _PesananTabState extends State<PesananTab>
                               side: const BorderSide(color: Color(0xFF00B4D8)),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8)),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 10),
                             ),
                           ),
                         ),
@@ -880,7 +925,9 @@ class _PesananTabState extends State<PesananTab>
                             ),
                             icon: const Icon(Icons.qr_code, size: 15),
                             label: Text(
-                              'Lihat E-Tiket & QR',
+                              'E-Tiket & QR',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
                                   fontSize: 12, fontWeight: FontWeight.w700),
                             ),
@@ -889,7 +936,8 @@ class _PesananTabState extends State<PesananTab>
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8)),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 10),
                               elevation: 0,
                             ),
                           ),
@@ -1035,61 +1083,64 @@ class _PesananTabState extends State<PesananTab>
   // EMPTY STATE (Ketika Belum Ada Data di Database)
   // ---------------------------------------------------------------------------
   Widget _buildEmptyOrdersState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: Color(0xFFC8F0FA),
-                shape: BoxShape.circle,
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFC8F0FA),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.receipt_long_outlined,
+                  color: Color(0xFF0077B6),
+                  size: 36,
+                ),
               ),
-              child: const Icon(
-                Icons.receipt_long_outlined,
-                color: Color(0xFF0077B6),
-                size: 36,
+              const SizedBox(height: 16),
+              Text(
+                'Belum Ada Pesanan',
+                style: GoogleFonts.inter(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Belum Ada Pesanan',
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF0F172A),
+              const SizedBox(height: 6),
+              Text(
+                'Belum ada pesanan hotel. Yuk cari hotel sekarang!',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  color: const Color(0xFF64748B),
+                  height: 1.4,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Anda belum memiliki pesanan hotel aktif maupun riwayat pemesanan. Mulai jelajahi dan booking hotel impian Anda sekarang!',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                color: const Color(0xFF64748B),
-                height: 1.4,
-              ),
-            ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => CustomerDashboardScreen.tabNotifier.value = 1,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00B4D8),
-                foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                elevation: 0,
+              ElevatedButton(
+                onPressed: () => CustomerDashboardScreen.tabNotifier.value = 1,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00B4D8),
+                  foregroundColor: Colors.white,
+                  shape: const StadiumBorder(),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'Cari Hotel',
+                  style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+                ),
               ),
-              child: Text(
-                'Cari Penginapan Sekarang',
-                style: GoogleFonts.inter(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1135,7 +1186,7 @@ class _PesananTabState extends State<PesananTab>
                         ),
                       ),
                       Text(
-                        'Mengalami kendala check-in di hotel atau perubahan jadwal darurat? Concierge kami siap 24/7.',
+                        'Butuh bantuan check-in atau ubah jadwal? Hubungi kami 24/7.',
                         style: GoogleFonts.inter(
                             fontSize: 12, color: const Color(0xFF374151)),
                       ),

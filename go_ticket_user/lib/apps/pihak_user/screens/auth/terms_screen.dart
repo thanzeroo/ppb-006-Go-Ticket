@@ -92,11 +92,18 @@ class _TermsScreenState extends State<TermsScreen> {
               SizedBox(width: 8),
               Expanded(
                 child: Text('Kebijakan Berlaku Aktif',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontWeight: FontWeight.w800, color: GT.ink)),
               ),
-              Text('Update Terakhir: 2025',
-                  style: TextStyle(fontSize: 11, color: GT.muted)),
+              SizedBox(width: 8),
+              Flexible(
+                child: Text('Update: 2025',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: GT.muted)),
+              ),
             ]),
           ),
           const SizedBox(height: 14),
@@ -142,9 +149,7 @@ class _TermsScreenState extends State<TermsScreen> {
                   TextSpan(
                     style: TextStyle(fontSize: 11, color: GT.body, height: 1.4),
                     children: [
-                      TextSpan(
-                          text:
-                              'Saya telah membaca, memahami, dan menyetujui seluruh '),
+                      TextSpan(text: 'Saya menyetujui '),
                       TextSpan(
                           text: 'Syarat & Ketentuan',
                           style: TextStyle(
@@ -220,7 +225,8 @@ class _TermsScreenState extends State<TermsScreen> {
               ],
             ),
           ),
-          GTChip(count, bg: GT.soft, fg: GT.muted),
+          const SizedBox(width: 8),
+          Flexible(child: GTChip(count, bg: GT.soft, fg: GT.muted)),
         ]),
         const Divider(height: 24),
         for (var i = 0; i < items.length; i++)

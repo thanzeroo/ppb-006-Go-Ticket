@@ -151,11 +151,15 @@ class _SecurityScreenState extends State<SecurityScreen> {
                         children: const [
                           Icon(Icons.warning_amber_rounded, color: GT.red),
                           SizedBox(width: 8),
-                          Text('Zona Berisiko',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: GT.red)),
+                          Expanded(
+                            child: Text('Zona Berisiko',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: GT.red)),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),

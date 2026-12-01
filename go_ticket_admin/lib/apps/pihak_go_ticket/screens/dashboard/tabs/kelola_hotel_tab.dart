@@ -119,10 +119,10 @@ class _KelolaHotelTabState extends State<KelolaHotelTab> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Mitra Penginapan',
+        title: const Text('Hapus Hotel',
             style: TextStyle(fontWeight: FontWeight.bold)),
         content: Text(
-            'Apakah Anda yakin ingin menghapus hotel "${h.name}" beserta seluruh data kamarnya? Tindakan ini bersifat permanen.'),
+            'Hapus hotel "${h.name}" beserta semua kamarnya secara permanen?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -188,15 +188,15 @@ class _KelolaHotelTabState extends State<KelolaHotelTab> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if ((h.thumbnailUrl != null && h.thumbnailUrl!.isNotEmpty) ||
-                  h.photoUrls.isNotEmpty) ...[
+              if (h.displayImage.isNotEmpty) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Image.network(
-                    h.thumbnailUrl ?? h.photoUrls.first,
+                    h.displayImage,
                     height: 140,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    cacheWidth: 600,
                     errorBuilder: (_, _, _) => Container(
                       height: 90,
                       color: const Color(0xFFE2E8F0),
@@ -608,16 +608,19 @@ class _KelolaHotelTabState extends State<KelolaHotelTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF64748B),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
+              const SizedBox(width: 4),
               Icon(icon, size: 14, color: const Color(0xFF00B4D8)),
             ],
           ),
@@ -705,18 +708,26 @@ class _KelolaHotelTabState extends State<KelolaHotelTab> {
                 onTap: () => _showHotelDetail(h),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    h.thumbnailUrl ?? (h.photoUrls.isNotEmpty ? h.photoUrls.first : ''),
-                    width: 72,
-                    height: 72,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      width: 72,
-                      height: 72,
-                      color: const Color(0xFFE2E8F0),
-                      child: const Icon(Icons.hotel, color: Colors.grey),
-                    ),
-                  ),
+                  child: h.displayImage.isEmpty
+                      ? Container(
+                          width: 72,
+                          height: 72,
+                          color: const Color(0xFFE2E8F0),
+                          child: const Icon(Icons.hotel, color: Colors.grey),
+                        )
+                      : Image.network(
+                          h.displayImage,
+                          width: 72,
+                          height: 72,
+                          fit: BoxFit.cover,
+                          cacheWidth: 200,
+                          errorBuilder: (_, _, _) => Container(
+                            width: 72,
+                            height: 72,
+                            color: const Color(0xFFE2E8F0),
+                            child: const Icon(Icons.hotel, color: Colors.grey),
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -750,17 +761,21 @@ class _KelolaHotelTabState extends State<KelolaHotelTab> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Text(
-                            '⭐ ${h.rating.toStringAsFixed(1)} (Bintang ${h.starRating})',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0284C7),
+                          Flexible(
+                            child: Text(
+                              '⭐ ${h.rating.toStringAsFixed(1)} (Bintang ${h.starRating})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0284C7),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '•  ${h.totalRooms} Kamar',
+                            '• ${h.totalRooms ?? 0} Kamar',
                             style: const TextStyle(
                                 fontSize: 11, color: Color(0xFF64748B)),
                           ),
@@ -842,41 +857,48 @@ class _KelolaHotelTabState extends State<KelolaHotelTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: isAktif
-                      ? const Color(0xFFDCFCE7)
-                      : const Color(0xFFFEE2E2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: isAktif
-                            ? const Color(0xFF16A34A)
-                            : const Color(0xFFDC2626),
-                        shape: BoxShape.circle,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isAktif
+                        ? const Color(0xFFDCFCE7)
+                        : const Color(0xFFFEE2E2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: isAktif
+                              ? const Color(0xFF16A34A)
+                              : const Color(0xFFDC2626),
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Operasional: ${h.status.displayName}',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: isAktif
-                            ? const Color(0xFF15803D)
-                            : const Color(0xFFDC2626),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          h.status.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: isAktif
+                                ? const Color(0xFF15803D)
+                                : const Color(0xFFDC2626),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => _openEditHotelScreen(h),
                 child: Container(
@@ -887,11 +909,12 @@ class _KelolaHotelTabState extends State<KelolaHotelTab> {
                     border: Border.all(color: const Color(0xFFCBD5E1)),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: const [
                       Icon(Icons.edit, size: 12, color: Color(0xFF0284C7)),
                       SizedBox(width: 4),
                       Text(
-                        'Kelola / Edit',
+                        'Edit',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,

@@ -111,12 +111,16 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
     final staffName = currentUser?.fullName ?? 'Petugas Housekeeping';
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.90,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.90,
+      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           // Header Form Cek Kebersihan
           Padding(
@@ -124,40 +128,48 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE0F4FB),
-                        borderRadius: BorderRadius.circular(10),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE0F4FB),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.cleaning_services_outlined,
+                            color: Color(0xFF00758F), size: 22),
                       ),
-                      child: const Icon(Icons.cleaning_services_outlined,
-                          color: Color(0xFF00758F), size: 22),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Form Cek Kebersihan Kamar',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Cek Kebersihan Kamar',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF0F172A),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Kamar #${task.roomNumber} • Lt. ${task.floorNumber}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF0284C7),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                        Text(
-                          'Kamar #${task.roomNumber} • Lantai ${task.floorNumber}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF0284C7),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -188,14 +200,19 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              task.roomTypeName,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
+                            Expanded(
+                              child: Text(
+                                task.roomTypeName,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0F172A),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
@@ -268,7 +285,7 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
                                 ),
                               ),
                               const Text(
-                                'Time log submit akan otomatis tercatat saat formulir ini dikirimkan.',
+                                'Waktu selesai tercatat otomatis saat disimpan.',
                                 style: TextStyle(fontSize: 10.5, color: Color(0xFF005E73)),
                               ),
                             ],
@@ -283,12 +300,16 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Daftar Periksa Sanitasi Kamar *',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
+                      const Expanded(
+                        child: Text(
+                          'Daftar Periksa Sanitasi *',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       TextButton(
@@ -350,7 +371,7 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
 
                   // Catatan Tambahan Petugas
                   const Text(
-                    'Catatan Tambahan Housekeeping (Opsional)',
+                    'Catatan Housekeeping (Opsional)',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
@@ -362,7 +383,7 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
                     controller: _notesController,
                     maxLines: 2,
                     decoration: InputDecoration(
-                      hintText: 'Contoh: Karpet sudah difragrance, tirai diganti baru, dll.',
+                      hintText: 'Contoh: Sudah dibersihkan dan wangi.',
                       filled: true,
                       fillColor: const Color(0xFFF8FAFD),
                       border: OutlineInputBorder(
@@ -375,29 +396,33 @@ class _FormCekKebersihanSheetState extends State<FormCekKebersihanSheet> {
                   const SizedBox(height: 24),
 
                   // Tombol Kirim & Tandai Siap Huni
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton.icon(
-                      onPressed: _isSubmitting ? null : _submitCleaning,
-                      icon: _isSubmitting
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                            )
-                          : const Icon(Icons.check_circle_outline, size: 18),
-                      label: Text(
-                        _isSubmitting
-                            ? 'Menyimpan...'
-                            : 'Kirim & Tandai Kamar Bersih (Siap Huni)',
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-                      ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 48),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _isSubmitting ? null : _submitCleaning,
+                        icon: _isSubmitting
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                              )
+                            : const Icon(Icons.check_circle_outline, size: 18),
+                        label: Text(
+                          _isSubmitting
+                              ? 'Menyimpan...'
+                              : 'Tandai Bersih (Siap Huni)',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF16A34A),
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
                       ),
                     ),
                   ),

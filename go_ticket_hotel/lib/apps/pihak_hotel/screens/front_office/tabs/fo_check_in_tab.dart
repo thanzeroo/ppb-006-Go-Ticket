@@ -115,36 +115,44 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE0F4FB),
-                              borderRadius: BorderRadius.circular(10),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE0F4FB),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.more_time_rounded,
+                                  color: Color(0xFF0284C7), size: 22),
                             ),
-                            child: const Icon(Icons.more_time_rounded,
-                                color: Color(0xFF0284C7), size: 22),
-                          ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
-                                'Perpanjang Masa Menginap',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF0F172A),
-                                ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Perpanjang Menginap',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF0F172A),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    'Perpanjang durasi reservasi tamu',
+                                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ),
-                              Text(
-                                'Tanpa perlu input data dari awal',
-                                style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -268,10 +276,15 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Tarif Kamar ($extraNights x ${CurrencyFormatter.toRupiah(pricePerNight)})',
-                              style: const TextStyle(fontSize: 12, color: Color(0xFF166534)),
+                            Expanded(
+                              child: Text(
+                                'Tarif ($extraNights x ${CurrencyFormatter.toRupiah(pricePerNight)})',
+                                style: const TextStyle(fontSize: 12, color: Color(0xFF166534)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               CurrencyFormatter.toRupiah(additionalCost),
                               style: const TextStyle(
@@ -286,14 +299,17 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Total Biaya Tambahan',
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF14532D),
+                            const Expanded(
+                              child: Text(
+                                'Total Tambahan',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF14532D),
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               CurrencyFormatter.toRupiah(additionalCost),
                               style: const TextStyle(
@@ -311,7 +327,7 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
 
                   // Metode Pembayaran Tambahan
                   const Text(
-                    'Metode Pembayaran Biaya Tambahan',
+                    'Metode Pembayaran',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
@@ -321,6 +337,7 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     initialValue: paymentMethod,
+                    isExpanded: true,
                     items: const [
                       DropdownMenuItem(
                         value: 'Tunai di Resepsionis',
@@ -415,36 +432,44 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE0F4FB),
-                              borderRadius: BorderRadius.circular(10),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE0F4FB),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.departure_board_rounded,
+                                  color: Color(0xFF0284C7), size: 22),
                             ),
-                            child: const Icon(Icons.departure_board_rounded,
-                                color: Color(0xFF0284C7), size: 22),
-                          ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
-                                'Check-out Lebih Awal',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF0F172A),
-                                ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Check-out Lebih Awal',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF0F172A),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    'Sebelum jadwal selesai menginap',
+                                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ),
-                              Text(
-                                'Sebelum batas akhir tanggal reservasi',
-                                style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -606,36 +631,44 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEE2E2),
-                              borderRadius: BorderRadius.circular(10),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFEE2E2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.gavel_rounded,
+                                  color: Color(0xFFDC2626), size: 22),
                             ),
-                            child: const Icon(Icons.gavel_rounded,
-                                color: Color(0xFFDC2626), size: 22),
-                          ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
-                                'Tindakan Keluar Paksa',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFFDC2626),
-                                ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Tindakan Keluar Paksa',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFFDC2626),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    'Pelanggaran aturan oleh tamu',
+                                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ),
-                              Text(
-                                'Penegakan aturan & pelanggaran berat tamu',
-                                style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -857,20 +890,27 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.hotel_rounded, size: 18, color: Color(0xFF0F172A)),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Tamu yang Sedang Menginap (${_checkedInGuests.length})',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.hotel_rounded, size: 18, color: Color(0xFF0F172A)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Tamu Menginap (${_checkedInGuests.length})',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
@@ -878,7 +918,7 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
-                    'Aktif On-Premise',
+                    'Aktif',
                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
                   ),
                 ),
@@ -985,19 +1025,26 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      b.bookingCode,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white70),
-                    ),
-                    Text(
-                      b.roomTypeName,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        b.bookingCode,
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white70),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        b.roomTypeName,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
@@ -1005,6 +1052,7 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: const [
                       Icon(Icons.key, color: Colors.white, size: 12),
                       SizedBox(width: 4),
@@ -1027,15 +1075,25 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      b.customerName,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
-                    ),
-                    if (b.customerPhone != null)
-                      Text(
-                        b.customerPhone!,
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    Expanded(
+                      child: Text(
+                        b.customerName,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                    ),
+                    if (b.customerPhone != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          b.customerPhone!,
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -1043,9 +1101,13 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                   children: [
                     const Icon(Icons.date_range_outlined, size: 14, color: Color(0xFF64748B)),
                     const SizedBox(width: 6),
-                    Text(
-                      'Check-in: ${b.checkInDate.day}/${b.checkInDate.month}/${b.checkInDate.year}  →  Check-out: ${currentCheckout.day}/${currentCheckout.month}/${currentCheckout.year}',
-                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
+                    Expanded(
+                      child: Text(
+                        'Check-in: ${b.checkInDate.day}/${b.checkInDate.month}/${b.checkInDate.year} → Check-out: ${currentCheckout.day}/${currentCheckout.month}/${currentCheckout.year}',
+                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -1063,9 +1125,13 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                       children: [
                         const Icon(Icons.more_time, size: 14, color: Color(0xFF16A34A)),
                         const SizedBox(width: 6),
-                        Text(
-                          'Perpanjangan: +$extendedNights Malam (Biaya Tambahan: ${CurrencyFormatter.toRupiah(additionalCost)})',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF166534)),
+                        Expanded(
+                          child: Text(
+                            'Perpanjangan: +$extendedNights Malam (${CurrencyFormatter.toRupiah(additionalCost)})',
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF166534)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
@@ -1076,59 +1142,42 @@ class _FoCheckInTabState extends State<FoCheckInTab> {
                 const Divider(height: 1),
                 const SizedBox(height: 12),
 
-                // 3 Aksi Utama: 1. Atur Perpanjang, 2. Check-out Lebih Awal, 3. Keluar Paksa
-                Row(
+                // 3 Aksi Utama: Perpanjang, Check-out Awal, Keluar Paksa
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    // 1. Atur Perpanjang Hotel
-                    Expanded(
-                      flex: 3,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _showExtendStayModal(b),
-                        icon: const Icon(Icons.more_time_rounded, size: 15),
-                        label: const Text('Atur Perpanjang', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF007A87),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          elevation: 0,
-                        ),
+                    ElevatedButton.icon(
+                      onPressed: () => _showExtendStayModal(b),
+                      icon: const Icon(Icons.more_time_rounded, size: 15),
+                      label: const Text('Perpanjang', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF007A87),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        elevation: 0,
                       ),
                     ),
-                    const SizedBox(width: 6),
-
-                    // 2. Check-out Lebih Awal
-                    Expanded(
-                      flex: 3,
-                      child: OutlinedButton.icon(
-                        onPressed: () => _showEarlyCheckoutModal(b),
-                        icon: const Icon(Icons.logout_rounded, size: 14, color: Color(0xFF0284C7)),
-                        label: const Text('Check-out Awal', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF0284C7))),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFFBAE6FD)),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
+                    OutlinedButton.icon(
+                      onPressed: () => _showEarlyCheckoutModal(b),
+                      icon: const Icon(Icons.logout_rounded, size: 14, color: Color(0xFF0284C7)),
+                      label: const Text('Check-out Awal', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF0284C7))),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFBAE6FD)),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
-                    const SizedBox(width: 6),
-
-                    // 3. Keluar Paksa (Pelanggaran)
-                    OutlinedButton(
+                    OutlinedButton.icon(
                       onPressed: () => _showForcedExpulsionModal(b),
+                      icon: const Icon(Icons.gavel_rounded, size: 14, color: Color(0xFFDC2626)),
+                      label: const Text('Keluar Paksa', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFFDC2626))),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Color(0xFFFECACA)),
                         backgroundColor: const Color(0xFFFEF2F2),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.gavel_rounded, size: 14, color: Color(0xFFDC2626)),
-                          SizedBox(width: 4),
-                          Text('Keluar Paksa', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFFDC2626))),
-                        ],
                       ),
                     ),
                   ],

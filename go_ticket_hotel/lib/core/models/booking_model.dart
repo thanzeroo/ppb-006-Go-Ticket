@@ -274,8 +274,7 @@ class BookingModel {
   String? get guestPhoneNumber => customerPhone;
   String? get guestEmail => _guestEmail ?? 'customer@goticket.id';
   String? get hotelAddress => _hotelAddress ?? 'Jl. Penginapan, Malang';
-  String? get hotelImageUrl =>
-      _hotelImageUrl ?? AppConstants.placeholderHotelImage;
+  String? get hotelImageUrl => _hotelImageUrl ?? '';
   int get nights => totalNights;
   int get totalGuests => guestCount;
   int get totalRooms => _totalRooms ?? 1;

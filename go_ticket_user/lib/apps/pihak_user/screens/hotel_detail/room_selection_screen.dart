@@ -97,10 +97,13 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                     ? r.amenities
                     : [r.bedType ?? '1 King Bed', 'AC', 'WiFi Gratis'],
                 price: r.priceWeekday.toInt(),
-                image: r.displayImage,
-                badge: r.totalUnits <= 2
+                image: (r.mainImageUrl != null && r.mainImageUrl!.trim().isNotEmpty)
+                    ? r.mainImageUrl!
+                    : _args.imageUrl,
+                badge: (r.totalUnits > 0 && r.totalUnits <= 2)
                     ? 'Sisa ${r.totalUnits} Kamar Lagi!'
                     : null,
+                soldOut: r.totalUnits <= 0,
                 units: _generateUnitsForType(r.name, r.totalUnits),
               );
             }).toList();
@@ -207,11 +210,10 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
   List<_Room> get _defaultRooms => [
         _Room(
           id: '1',
-          name: 'Deluxe Ocean View',
+          name: 'Deluxe Room',
           capacity: 'Maks. 2 Dewasa, 1 Anak',
           features: const [
             '1 King Bed',
-            'Balkon Menghadap Laut',
             'Sarapan Gratis',
             'High-Speed WiFi',
           ],
@@ -220,9 +222,8 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                   _args.originalPrice! > _baseRoomPrice
               ? _args.originalPrice
               : null,
-          image:
-              'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800',
-          badge: 'Sisa 3 Kamar Lagi!',
+          image: _args.imageUrl,
+          badge: 'Sisa 3 Kamar',
           units: const [
             _RoomUnit(number: '001', isBooked: true),
             _RoomUnit(number: '002', isBooked: true),
@@ -233,38 +234,21 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
         ),
         _Room(
           id: '2',
-          name: 'Executive Suite Jacuzzi',
+          name: 'Executive Suite',
           capacity: 'Maks. 3 Dewasa',
           features: const [
-            'Ruang Tamu Terpisah',
-            'Private Jacuzzi',
-            'Akses VIP Lounge',
+            'Ruang Tamu',
+            'Bathtub',
+            'WiFi Cepat',
           ],
           price: (_baseRoomPrice * 17 / 10).round(),
-          image:
-              'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800',
-          note: 'Tersedia untuk 2 malam',
+          image: _args.imageUrl,
+          note: 'Tersedia',
           units: const [
             _RoomUnit(number: '101', isBooked: true),
             _RoomUnit(number: '102', isBooked: false),
             _RoomUnit(number: '103', isBooked: false),
             _RoomUnit(number: '104', isBooked: false),
-          ],
-        ),
-        _Room(
-          id: '3',
-          name: 'Sunset Villa with Private Pool',
-          capacity: 'Maks. 4 Dewasa',
-          features: const [],
-          price: (_baseRoomPrice * 34 / 10).round(),
-          image:
-              'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800',
-          note:
-              'Kolam renang pribadi, dek berjemur eksklusif, pelayanan pribadi 24 jam.',
-          soldOut: true,
-          units: const [
-            _RoomUnit(number: '201', isBooked: true),
-            _RoomUnit(number: '202', isBooked: true),
           ],
         ),
       ];
@@ -383,37 +367,48 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  const Text('TOTAL HARGA',
-                      style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: GT.muted)),
-                  const SizedBox(width: 6),
-                  if (_nights > 0)
-                    GTChip('$_nights Malam', bg: GT.sky),
-                  const SizedBox(width: 6),
-                  GTChip(
-                    'No. ${_getEffectiveRoomNumber(_room)}',
-                    bg: const Color(0xFFDCFCE7),
-                    fg: GT.green,
-                  ),
-                ]),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('TOTAL',
+                        style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: GT.muted)),
+                    if (_nights > 0) GTChip('$_nights Malam', bg: GT.sky),
+                    GTChip(
+                      'No. ${_getEffectiveRoomNumber(_room)}',
+                      bg: const Color(0xFFDCFCE7),
+                      fg: GT.green,
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 2),
-                Text(ready ? rp(total) : '-',
-                    style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: GT.teal)),
-                const Text('Termasuk pajak & sarapan',
+                Text(
+                  ready ? rp(total) : '-',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: GT.teal),
+                ),
+                const Text('Termasuk pajak & layanan',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 10, color: GT.muted)),
               ],
             ),
           ),
-          GTButton(
-            label: 'Lanjut Pemesanan',
-            trailing: Icons.arrow_forward_rounded,
-            onTap: _next,
+          const SizedBox(width: 10),
+          Flexible(
+            child: GTButton(
+              label: 'Lanjut',
+              trailing: Icons.arrow_forward_rounded,
+              onTap: _next,
+            ),
           ),
         ]),
       ),
@@ -582,11 +577,13 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
       onTap: () => _tapDay(d),
       child: Container(
         margin: const EdgeInsets.all(2),
-        height: 44,
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         decoration:
             BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             if (isIn || isOut)
               Text(isIn ? 'IN' : 'OUT',
@@ -726,15 +723,19 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                   Row(children: [
                     Expanded(
                       child: r.soldOut
-                          ? Row(children: const [
+                          ? const Row(children: [
                               Icon(Icons.remove_circle_outline,
                                   size: 16, color: GT.red),
                               SizedBox(width: 4),
-                              Text('Kamar Tidak Tersedia',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: GT.red)),
+                              Flexible(
+                                child: Text('Kamar Tidak Tersedia',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: GT.red)),
+                              ),
                             ])
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -750,11 +751,17 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.end,
                                   children: [
-                                    Text(rp(r.price),
+                                    Flexible(
+                                      child: Text(
+                                        rp(r.price),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                            fontSize: 20,
+                                            fontSize: 19,
                                             fontWeight: FontWeight.w800,
-                                            color: GT.teal)),
+                                            color: GT.teal),
+                                      ),
+                                    ),
                                     const Text(' / malam',
                                         style: TextStyle(
                                             fontSize: 11,
@@ -763,6 +770,8 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                                 ),
                                 if (r.note != null)
                                   Text(r.note!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
@@ -770,6 +779,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                               ],
                             ),
                     ),
+                    const SizedBox(width: 8),
                     SizedBox(
                       height: 40,
                       child: ElevatedButton(
@@ -822,7 +832,9 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
               const SizedBox(width: 6),
               const Expanded(
                 child: Text(
-                  'ALOKASI NOMOR KAMAR',
+                  'NOMOR KAMAR',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -918,7 +930,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                         ),
                         const SizedBox(height: 2),
                         const Text(
-                          'Sistem mengisi nomor kamar secara urut (kamar 001 & 002 yang sudah terisi otomatis dilewati).',
+                          'Kamar tersedia dipilih otomatis.',
                           style: TextStyle(fontSize: 11, color: GT.muted, height: 1.3),
                         ),
                       ],

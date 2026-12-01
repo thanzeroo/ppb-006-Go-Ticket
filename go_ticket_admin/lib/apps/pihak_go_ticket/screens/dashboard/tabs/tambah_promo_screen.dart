@@ -353,52 +353,62 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
-                onPressed: () => Navigator.pop(context),
-              ),
-              Container(
-                width: 32,
-                height: 32,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE0F7FA),
-                  borderRadius: BorderRadius.circular(8),
+          Expanded(
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
+                  onPressed: () => Navigator.pop(context),
                 ),
-                child: Image.asset(
-                  'assets/logo.png',
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.confirmation_number_rounded,
-                    color: Color(0xFF00B4D8),
-                    size: 18,
+                Container(
+                  width: 32,
+                  height: 32,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE0F7FA),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _isEditMode ? 'Edit Promo' : 'Tambah Promo',
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF0F172A),
+                  child: Image.asset(
+                    'assets/logo.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.confirmation_number_rounded,
+                      color: Color(0xFF00B4D8),
+                      size: 18,
                     ),
                   ),
-                  const Text(
-                    'The Grand Amora Resort & Spa',
-                    style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _isEditMode ? 'Edit Promo' : 'Tambah Promo',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      const Text(
+                        'Go Ticket Promo',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               ElevatedButton.icon(
                 onPressed: _isSubmitting ? null : _submitPromo,
@@ -492,9 +502,13 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 ],
               ),
             ),
-            const Text(
-              'Draft #VCH-2025-08',
-              style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
+            const Flexible(
+              child: Text(
+                'Draft Baru',
+                style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -509,7 +523,7 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
         ),
         const SizedBox(height: 2),
         const Text(
-          'The Grand Amora Resort & Spa • Promo Engine Yield v2.4',
+          'Kelola kampanye promo & diskon hotel',
           style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
         ),
         const SizedBox(height: 12),
@@ -881,30 +895,42 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: const [
-                        Icon(Icons.calculate_outlined, size: 15, color: Color(0xFF2563EB)),
-                        SizedBox(width: 6),
-                        Text(
-                          'SIMULASI NILAI RIIL',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF1E40AF),
-                            letterSpacing: 0.5,
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          Icon(Icons.calculate_outlined, size: 15, color: Color(0xFF2563EB)),
+                          SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'SIMULASI NILAI RIIL',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF1E40AF),
+                                letterSpacing: 0.5,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(6),
+                        ],
                       ),
-                      child: const Text(
-                        'Tipe: Grand Deluxe',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: Color(0xFF1E40AF)),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'Contoh Estimasi',
+                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: Color(0xFF1E40AF)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ],
@@ -914,16 +940,16 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: const [
-                    Text('Harga Dasar per Malam:', style: TextStyle(fontSize: 10.5, color: Color(0xFF475569))),
-                    Text('Rp 1.450.000', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
+                    Flexible(child: Text('Harga Dasar / Malam:', style: TextStyle(fontSize: 10.5, color: Color(0xFF475569)))),
+                    Text('Rp 1.000.000', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: const [
-                    Text('Diskon 25% (Hemat):', style: TextStyle(fontSize: 10.5, color: Color(0xFF2563EB), fontWeight: FontWeight.w600)),
-                    Text('-Rp 362.500', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2563EB))),
+                    Flexible(child: Text('Contoh Diskon 25%:', style: TextStyle(fontSize: 10.5, color: Color(0xFF2563EB), fontWeight: FontWeight.w600))),
+                    Text('-Rp 250.000', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2563EB))),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -932,8 +958,8 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: const [
-                    Text('Total Pembayaran Tamu:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
-                    Text('Rp 1.087.500', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF00758F))),
+                    Flexible(child: Text('Estimasi Bayar Tamu:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)))),
+                    Text('Rp 750.000', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF00758F))),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -944,7 +970,7 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                     SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        'Platform fee & revenue sharing hotel dihitung dari nilai bersih transaksi setelah potongan promo diterapkan.',
+                        'Komisi dihitung dari total bersih setelah potongan promo.',
                         style: TextStyle(fontSize: 9, color: Color(0xFF64748B), height: 1.3),
                       ),
                     ),
@@ -1323,8 +1349,16 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: const [
-                        Text('Total Kuota', style: TextStyle(fontSize: 10, color: Color(0xFF64748B))),
-                        Text('Uncapped', style: TextStyle(fontSize: 9.5, color: Color(0xFF007A94))),
+                        Flexible(
+                          child: Text(
+                            'Total Kuota',
+                            style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Text('Bebas', style: TextStyle(fontSize: 9.5, color: Color(0xFF007A94))),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -1450,9 +1484,13 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                   color: _roomCoverage == 0 ? const Color(0xFF007A94) : const Color(0xFF94A3B8),
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  'Berlaku untuk Semua Tipe Kamar',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+                const Expanded(
+                  child: Text(
+                    'Berlaku untuk Semua Tipe Kamar',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+                  ),
                 ),
               ],
             ),
@@ -1470,9 +1508,13 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                   color: _roomCoverage == 1 ? const Color(0xFF007A94) : const Color(0xFF94A3B8),
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  'Hanya Tipe Kamar Tertentu (Kustomisasi)',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                const Expanded(
+                  child: Text(
+                    'Hanya Tipe Kamar Tertentu',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                  ),
                 ),
               ],
             ),
@@ -1513,9 +1555,13 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
         children: [
           const Icon(Icons.check_circle_rounded, size: 13, color: Color(0xFF0891B2)),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF0891B2)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF0891B2)),
+            ),
           ),
         ],
       ),
@@ -1535,9 +1581,13 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
         children: [
           const Icon(Icons.add_rounded, size: 13, color: Color(0xFF64748B)),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+            ),
           ),
         ],
       ),
@@ -1682,11 +1732,11 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
                         Text(
-                          '100% Ditanggung Hotel (Internal Marketing)',
+                          '100% Ditanggung Mitra Hotel',
                           style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                         ),
                         Text(
-                          'Alokasi penuh dari budget sales & marketing The Grand Amora',
+                          'Alokasi penuh dari budget marketing mitra hotel',
                           style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
                         ),
                       ],
@@ -1725,11 +1775,11 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
                         Text(
-                          'Co-Sharing 50:50 dengan Promo Nasional Go Ticket',
+                          'Co-Sharing 50:50 Go Ticket',
                           style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                         ),
                         Text(
-                          'Memerlukan persetujuan verifikasi regional HQ (1x24 jam)',
+                          'Perlu persetujuan HQ (1x24 jam)',
                           style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B)),
                         ),
                       ],
@@ -1756,46 +1806,51 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
           top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
         ),
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 46,
-        child: ElevatedButton(
-          onPressed: _isSubmitting ? null : _submitPromo,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00758F),
-            disabledBackgroundColor: const Color(0xFF94A3B8),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 46),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _isSubmitting ? null : _submitPromo,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00758F),
+              disabledBackgroundColor: const Color(0xFF94A3B8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              elevation: 0,
             ),
-            elevation: 0,
-          ),
-          child: _isSubmitting
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2.5,
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _isEditMode
-                          ? 'Simpan Perubahan Promo'
-                          : 'Terbitkan Promo',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
+            child: _isSubmitting
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.5,
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.arrow_forward_rounded,
-                        size: 16, color: Colors.white),
-                  ],
-                ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _isEditMode ? 'Simpan Perubahan' : 'Terbitkan Promo',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.arrow_forward_rounded,
+                          size: 16, color: Colors.white),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

@@ -124,13 +124,18 @@ class _KeuanganTabState extends State<KeuanganTab> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Saldo Kas Masuk Bersih (Nett)',
-                    style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.white70,
-                        fontWeight: FontWeight.w500),
+                  const Expanded(
+                    child: Text(
+                      'Saldo Kas Masuk Bersih',
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.white70,
+                          fontWeight: FontWeight.w500),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 3),
@@ -149,13 +154,17 @@ class _KeuanganTabState extends State<KeuanganTab> {
                 ],
               ),
               const SizedBox(height: 6),
-              Text(
-                net == 0 ? '–' : _fmt(net),
-                style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: -0.5),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  net == 0 ? '–' : _fmt(net),
+                  style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      letterSpacing: -0.5),
+                ),
               ),
               const SizedBox(height: 12),
               Row(
@@ -301,12 +310,16 @@ class _KeuanganTabState extends State<KeuanganTab> {
               Icon(Icons.shield_outlined,
                   size: 12, color: Color(0xFF64748B)),
               SizedBox(width: 6),
-              Text(
-                'Mode Audit Finansial (Read-Only) • Otorisasi transfer terisolasi',
-                style: TextStyle(
-                    fontSize: 9,
-                    color: Color(0xFF64748B),
-                    fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  'Mode Audit Finansial (Read-Only)',
+                  style: TextStyle(
+                      fontSize: 9.5,
+                      color: Color(0xFF64748B),
+                      fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -337,18 +350,25 @@ class _KeuanganTabState extends State<KeuanganTab> {
                   style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A))),
+                      color: Color(0xFF0F172A)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
               Text('${tx.room} • ${tx.time}',
                   style: const TextStyle(
-                      fontSize: 10, color: Color(0xFF64748B))),
+                      fontSize: 10, color: Color(0xFF64748B)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
               Text(tx.code,
                   style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: cDarkActive)),
+                      color: cDarkActive),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
             ],
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           tx.amount,
           style: const TextStyle(

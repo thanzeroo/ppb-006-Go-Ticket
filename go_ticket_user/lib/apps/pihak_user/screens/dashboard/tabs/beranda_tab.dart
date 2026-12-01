@@ -30,11 +30,23 @@ class _BerandaTabState extends State<BerandaTab> {
   void initState() {
     super.initState();
     _promosFuture = PromoService.instance.getPromos();
-    _featuredHotelsFuture = HotelService.instance.getFeaturedHotels();
+    _featuredHotelsFuture = _fetchSortedFeaturedHotels();
     _loadSavedHotels();
 
     CustomerDashboardScreen.tabNotifier.addListener(_onTabChanged);
     CustomerDataService.savedHotelsCountNotifier.addListener(_loadSavedHotels);
+  }
+
+  Future<List<HotelModel>> _fetchSortedFeaturedHotels() async {
+    final list = await HotelService.instance.getFeaturedHotels();
+    final sorted = List<HotelModel>.from(list);
+    sorted.sort((a, b) {
+      final dtA = a.registeredAt ?? a.approvedAt;
+      final dtB = b.registeredAt ?? b.approvedAt;
+      if (dtA != null && dtB != null) return dtB.compareTo(dtA);
+      return (int.tryParse(b.id) ?? 0).compareTo(int.tryParse(a.id) ?? 0);
+    });
+    return sorted;
   }
 
   void _onTabChanged() {
@@ -67,7 +79,7 @@ class _BerandaTabState extends State<BerandaTab> {
   Future<void> _refreshData() async {
     setState(() {
       _promosFuture = PromoService.instance.getPromos();
-      _featuredHotelsFuture = HotelService.instance.getFeaturedHotels();
+      _featuredHotelsFuture = _fetchSortedFeaturedHotels();
     });
     await Future.wait([
       _promosFuture,
@@ -164,42 +176,50 @@ class _BerandaTabState extends State<BerandaTab> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Image.asset(
-                    'assets/logo.png',
-                    height: 28,
-                    errorBuilder: (_, _, _) => Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF00B4D8),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Text(
-                            'GO',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 13,
+                  Flexible(
+                    child: Image.asset(
+                      'assets/logo.png',
+                      height: 28,
+                      errorBuilder: (_, _, _) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF00B4D8),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'GO',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'GoTicket',
-                          style: GoogleFonts.inter(
-                            color: const Color(0xFF0F172A),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18,
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'GoTicket',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                color: const Color(0xFF0F172A),
+                                fontWeight: FontWeight.w800,
+                                fontSize: 18,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   UserAvatar(
                     imageUrl: user?.avatarUrl,
-                    name: user?.fullName ?? 'Aditya Pratama',
+                    name: user?.fullName ?? 'Tamu',
                     radius: 19,
                     onTap: () => CustomerDashboardScreen.tabNotifier.value = 3,
                   ),
@@ -209,6 +229,8 @@ class _BerandaTabState extends State<BerandaTab> {
               // Greeting Title
               Text(
                 'Halo, $firstName!',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
@@ -218,7 +240,9 @@ class _BerandaTabState extends State<BerandaTab> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Mau liburan atau staycation nyaman ke mana hari ini?',
+                'Mau staycation ke mana hari ini?',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
                   fontSize: 13,
                   color: const Color(0xFF64748B),
@@ -343,28 +367,33 @@ class _BerandaTabState extends State<BerandaTab> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Kode Promo Spesial:',
-                        style: GoogleFonts.inter(
-                          fontSize: 10,
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Kode Promo:',
+                          style: GoogleFonts.inter(
+                            fontSize: 10,
+                            color: Colors.white70,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      Text(
-                        code,
-                        style: GoogleFonts.inter(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: 1.2,
+                        Text(
+                          code,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.inter(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 1.2,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: code));
@@ -422,17 +451,8 @@ class _BerandaTabState extends State<BerandaTab> {
           return const SizedBox.shrink();
         }
 
-        // Urutkan berdasarkan kemunculan terbaru (registeredAt/approvedAt desc atau ID desc)
-        final sortedHotels = List<HotelModel>.from(list);
-        sortedHotels.sort((a, b) {
-          final dtA = a.registeredAt ?? a.approvedAt;
-          final dtB = b.registeredAt ?? b.approvedAt;
-          if (dtA != null && dtB != null) return dtB.compareTo(dtA);
-          return (int.tryParse(b.id) ?? 0).compareTo(int.tryParse(a.id) ?? 0);
-        });
-
-        // Batasi hanya 3 hotel terbaru
-        final latestHotels = sortedHotels.take(3).toList();
+        // Sudah diurutkan di _fetchSortedFeaturedHotels(); batasi 3 hotel terbaru
+        final latestHotels = list.take(3).toList();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,27 +461,15 @@ class _BerandaTabState extends State<BerandaTab> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Hotel Terbaru',
-                        style: GoogleFonts.inter(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Pilihan akomodasi terbaru yang siap dipesan',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: const Color(0xFF64748B),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                  child: Text(
+                    'Hotel Terbaru',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF0F172A),
+                    ),
                   ),
                 ),
                 TextButton(
@@ -529,24 +537,34 @@ class _BerandaTabState extends State<BerandaTab> {
               ClipRRect(
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(20)),
-                child: Image.network(
-                  h.thumbnailUrl ??
-                      (h.photoUrls.isNotEmpty ? h.photoUrls.first : ''),
-                  height: 190,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    height: 190,
-                    color: const Color(0xFFE2E8F0),
-                    child: const Icon(Icons.hotel, size: 48, color: Colors.grey),
-                  ),
-                ),
+                child: h.displayImage.isEmpty
+                    ? Container(
+                        height: 190,
+                        width: double.infinity,
+                        color: const Color(0xFFE2E8F0),
+                        child: const Icon(Icons.hotel, size: 48, color: Colors.grey),
+                      )
+                    : Image.network(
+                        h.displayImage,
+                        height: 190,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        cacheWidth: 800,
+                        errorBuilder: (_, _, _) => Container(
+                          height: 190,
+                          color: const Color(0xFFE2E8F0),
+                          child: const Icon(Icons.hotel, size: 48, color: Colors.grey),
+                        ),
+                      ),
               ),
               // Top-left ratings & star badges
               Positioned(
                 top: 12,
                 left: 12,
-                child: Row(
+                right: 56,
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -562,6 +580,7 @@ class _BerandaTabState extends State<BerandaTab> {
                         ],
                       ),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Icons.star,
                               color: Color(0xFFF59E0B), size: 14),
@@ -584,7 +603,6 @@ class _BerandaTabState extends State<BerandaTab> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
@@ -642,11 +660,12 @@ class _BerandaTabState extends State<BerandaTab> {
                     const SizedBox(width: 3),
                     Expanded(
                       child: Text(
-                        h.shortDescription ?? '${h.city} • 400m dari pantai',
+                        h.shortDescription ?? '${h.city} • ${h.address}',
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           color: const Color(0xFF64748B),
                         ),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -655,6 +674,8 @@ class _BerandaTabState extends State<BerandaTab> {
                 const SizedBox(height: 4),
                 Text(
                   h.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -665,11 +686,11 @@ class _BerandaTabState extends State<BerandaTab> {
                 // Amenities Row
                 Row(
                   children: [
-                    _buildAmenityChip(Icons.wifi, 'WiFi Cepat'),
+                    _buildAmenityChip(Icons.wifi, 'WiFi'),
                     const SizedBox(width: 8),
-                    _buildAmenityChip(Icons.pool, 'Infinity Pool'),
+                    _buildAmenityChip(Icons.ac_unit, 'AC'),
                     const SizedBox(width: 8),
-                    _buildAmenityChip(Icons.restaurant, 'Sarapan Gratis'),
+                    _buildAmenityChip(Icons.local_parking, 'Parkir'),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -678,40 +699,47 @@ class _BerandaTabState extends State<BerandaTab> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Mulai dari',
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            color: const Color(0xFF94A3B8),
-                            fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Mulai dari',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              color: const Color(0xFF94A3B8),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              CurrencyFormatter.toRupiah(h.pricePerNight),
-                              style: GoogleFonts.inter(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                color: const Color(0xFF0077B6),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  CurrencyFormatter.toRupiah(h.pricePerNight),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w900,
+                                    color: const Color(0xFF0077B6),
+                                  ),
+                                ),
                               ),
-                            ),
-                            Text(
-                              ' /malam',
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                color: const Color(0xFF64748B),
+                              Text(
+                                ' /mlm',
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  color: const Color(0xFF64748B),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     ElevatedButton(
                       onPressed: () {
                         final args = BookingArgs.fromHotel(hotelMap);
@@ -784,20 +812,18 @@ class _BerandaTabState extends State<BerandaTab> {
     final reasons = [
       {
         'icon': Icons.verified_user_outlined,
-        'title': 'Jaminan Harga Terbaik',
-        'desc': 'Harga transparan tanpa biaya tersembunyi saat Anda check-out.',
+        'title': 'Harga Transparan',
+        'desc': 'Tanpa biaya tersembunyi.',
       },
       {
         'icon': Icons.qr_code_scanner,
         'title': 'Check-in Instan QR',
-        'desc':
-            'Tanpa antre di lobi resepsionis, cukup pindai kode dari ponsel Anda.',
+        'desc': 'Cukup pindai e-tiket di resepsionis.',
       },
       {
         'icon': Icons.event_repeat_outlined,
         'title': 'Pembatalan Fleksibel',
-        'desc':
-            'Rencana mendadak berubah? Pembatalan mudah dengan jaminan refund cepat.',
+        'desc': 'Proses pembatalan cepat & mudah.',
       },
     ];
 

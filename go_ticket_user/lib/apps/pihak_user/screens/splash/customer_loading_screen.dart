@@ -25,6 +25,12 @@ class _CustomerLoadingScreenState extends State<CustomerLoadingScreen>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -79,13 +85,6 @@ class _CustomerLoadingScreenState extends State<CustomerLoadingScreen>
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-      ),
-    );
-
     return Scaffold(
       backgroundColor: const Color(0xFF16272F),
       body: Center(

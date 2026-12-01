@@ -89,7 +89,7 @@ class BookingService {
                 'id_booking': newBookingId,
                 'no_referensi_trx': 'TRX-${booking.bookingCode}',
                 'metode_pembayaran':
-                    booking.paymentMethod ?? 'QRIS / GoPay Instan',
+                    booking.paymentMethod ?? 'QRIS DANA Bisnis',
                 'nominal_bayar': booking.totalAmount.toDouble(),
                 'tgl_bayar': DateTime.now().toIso8601String(),
                 'status_pembayaran': 'Berhasil',

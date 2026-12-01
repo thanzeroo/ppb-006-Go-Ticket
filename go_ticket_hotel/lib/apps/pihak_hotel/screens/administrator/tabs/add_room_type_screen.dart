@@ -88,24 +88,11 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
     _unitCountController = TextEditingController(text: '$_unitCount');
     _floorCountController = TextEditingController(text: '$_floorCount');
 
-    // Inisialisasi nomor kamar awal
-    _generateRoomNumbers();
-
-    // Inisialisasi sampel galeri foto resolusi tinggi
-    _galleryPhotos.addAll([
-      RoomPhotoItem(
-        url: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&auto=format&fit=crop',
-        label: 'Cover Utama',
-      ),
-      RoomPhotoItem(
-        url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400&auto=format&fit=crop',
-        label: 'Kamar Mandi',
-      ),
-      RoomPhotoItem(
-        url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400&auto=format&fit=crop',
-        label: 'Balkon / Teras',
-      ),
-    ]);
+    // Inisialisasi nomor kamar awal tanpa setState di initState
+    _roomNumbers = List.generate(
+      _unitCount,
+      (i) => (i + 1).toString().padLeft(3, '0'),
+    );
   }
 
   @override
@@ -255,43 +242,44 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
     );
   }
 
-  /// Buka kamera atau galeri untuk tambah foto kamar resolusi tinggi
+  /// Buka kamera atau galeri untuk memilih 1 foto kamar
   Future<void> _pickGalleryImage(ImageSource source) async {
     try {
       final XFile? file = await _picker.pickImage(
         source: source,
-        imageQuality: 90,
+        imageQuality: 85,
       );
       if (file != null) {
         setState(() {
-          final count = _galleryPhotos.length + 1;
-          _galleryPhotos.add(
-            RoomPhotoItem(
-              file: File(file.path),
-              label: count == 1 ? 'Cover Utama' : 'Foto Kamar #$count',
-            ),
-          );
+          _galleryPhotos
+            ..clear()
+            ..add(
+              RoomPhotoItem(
+                file: File(file.path),
+                label: 'Foto Kamar',
+              ),
+            );
         });
       }
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengambil foto: \$e'), backgroundColor: const Color(0xFFEF4444)),
+        SnackBar(content: Text('Gagal mengambil foto: $e'), backgroundColor: const Color(0xFFEF4444)),
       );
     }
   }
 
-  /// Tambah foto kamar via URL web
+  /// Pilih foto kamar via URL web (maks 1 foto)
   void _showAddPhotoUrlDialog() {
     final controller = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Tambah URL Foto Resolusi Tinggi', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+        title: const Text('URL Foto Kamar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         content: TextField(
           controller: controller,
           decoration: const InputDecoration(
-            hintText: 'https://images.unsplash.com/...',
+            hintText: 'https://...',
             labelText: 'URL Gambar',
           ),
           autofocus: true,
@@ -303,19 +291,20 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
               final text = controller.text.trim();
               if (text.isNotEmpty) {
                 setState(() {
-                  final count = _galleryPhotos.length + 1;
-                  _galleryPhotos.add(
-                    RoomPhotoItem(
-                      url: text,
-                      label: count == 1 ? 'Cover Utama' : 'Foto Kamar #$count',
-                    ),
-                  );
+                  _galleryPhotos
+                    ..clear()
+                    ..add(
+                      RoomPhotoItem(
+                        url: text,
+                        label: 'Foto Kamar',
+                      ),
+                    );
                 });
               }
               Navigator.pop(ctx);
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007A87)),
-            child: const Text('Tambah', style: TextStyle(color: Colors.white)),
+            child: const Text('Simpan', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -625,16 +614,19 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'Jumlah Lantai / Loteng',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                  ),
-                  Text('Kamar tersebar di berapa lantai?', style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
-                ],
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Jumlah Lantai',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    ),
+                    Text('Sebaran lantai kamar', style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFF1F5F9),
@@ -678,16 +670,19 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'Total Unit Kamar *',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                  ),
-                  Text('Berapa unit tipe kamar ini tersedia?', style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
-                ],
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Total Unit Kamar *',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    ),
+                    Text('Jumlah unit tersedia', style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFF1F5F9),
@@ -862,15 +857,14 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
   Widget _buildPhotoGalleryCard() {
     return _buildSectionContainer(
       icon: Icons.photo_camera_back_outlined,
-      title: 'Galeri Foto Resolusi Tinggi',
-      subtitle: 'Upload foto kamar via kamera atau berkas galeri',
+      title: 'Foto Kamar (1 Foto)',
+      subtitle: 'Kamera, galeri, atau URL',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner Upload Area
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
             decoration: BoxDecoration(
               color: const Color(0xFFE6FAFF),
               borderRadius: BorderRadius.circular(12),
@@ -878,20 +872,19 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
             ),
             child: Column(
               children: [
-                const Icon(Icons.cloud_upload_outlined, size: 30, color: Color(0xFF005E73)),
+                const Icon(Icons.cloud_upload_outlined, size: 28, color: Color(0xFF005E73)),
                 const SizedBox(height: 6),
-                const Text(
-                  'Unggah Foto Kamar Beresolusi Tinggi',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                ),
-                const SizedBox(height: 2),
                 Text(
-                  'Telah terunggah ${_galleryPhotos.length} foto kamar.',
-                  style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                  _galleryPhotos.isEmpty
+                      ? 'Unggah 1 Foto Kamar'
+                      : '1 Foto Terpilih',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
                   children: [
                     ElevatedButton.icon(
                       onPressed: () => _pickGalleryImage(ImageSource.camera),
@@ -904,11 +897,10 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: () => _pickGalleryImage(ImageSource.gallery),
                       icon: const Icon(Icons.photo_library, size: 14),
-                      label: const Text('Galeri HP', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      label: const Text('Galeri', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF00C2FF),
                         foregroundColor: const Color(0xFF003847),
@@ -916,11 +908,10 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     OutlinedButton.icon(
                       onPressed: _showAddPhotoUrlDialog,
                       icon: const Icon(Icons.link, size: 14),
-                      label: const Text('URL Link', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      label: const Text('URL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Color(0xFF007A87)),
                         foregroundColor: const Color(0xFF007A87),
@@ -933,86 +924,43 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 14),
-
-          // Tampilan Foto yang Sudah Ada di Galeri
-          const Text(
-            'Pratinjau Foto Kamar (Foto pertama akan menjadi cover):',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
-          ),
-          const SizedBox(height: 8),
-
-          SizedBox(
-            height: 100,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _galleryPhotos.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (ctx, i) {
-                final photo = _galleryPhotos[i];
-                final isCover = i == 0;
-
-                return Stack(
-                  children: [
-                    Container(
-                      width: 120,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF334155),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isCover ? const Color(0xFF00C2FF) : Colors.transparent,
-                          width: 2,
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: HotelImageUploadService.instance.buildSafeImage(
-                          photo.displayPath,
-                          width: 120,
-                          height: 100,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+          if (_galleryPhotos.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Stack(
+              children: [
+                Container(
+                  width: double.infinity,
+                  height: 160,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF334155),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF00C2FF), width: 2),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: HotelImageUploadService.instance.buildSafeImage(
+                      _galleryPhotos.first.displayPath,
+                      width: double.infinity,
+                      height: 160,
+                      fit: BoxFit.cover,
                     ),
-
-                    // Label Cover
-                    if (isCover)
-                      Positioned(
-                        top: 4,
-                        left: 4,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF007A87),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text('Cover', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white)),
-                        ),
-                      ),
-
-                    // Tombol Hapus Foto
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _galleryPhotos.removeAt(i);
-                          });
-                        },
-                        child: const CircleAvatar(
-                          radius: 10,
-                          backgroundColor: Colors.black54,
-                          child: Icon(Icons.close, size: 12, color: Colors.white),
-                        ),
-                      ),
+                  ),
+                ),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _galleryPhotos.clear()),
+                    child: const CircleAvatar(
+                      radius: 12,
+                      backgroundColor: Colors.black54,
+                      child: Icon(Icons.close, size: 14, color: Colors.white),
                     ),
-                  ],
-                );
-              },
+                  ),
+                ),
+              ],
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -1061,12 +1009,14 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text('Dynamic Pricing AI Go Ticket', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
-                  Text('Auto-surge saat peak season liburan', style: TextStyle(fontSize: 10, color: Color(0xFF64748B))),
-                ],
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Dynamic Pricing AI', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
+                    Text('Penyesuaian harga otomatis', style: TextStyle(fontSize: 10, color: Color(0xFF64748B))),
+                  ],
+                ),
               ),
               Switch(
                 value: _surgePricing,
@@ -1133,10 +1083,11 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
           _buildFieldLabel('Kebijakan Pembatalan'),
           DropdownButtonFormField<int>(
             initialValue: _cancellationPolicy,
+            isExpanded: true,
             items: const [
-              DropdownMenuItem(value: 0, child: Text('Gratis Batal s/d H-1 Check-in')),
-              DropdownMenuItem(value: 1, child: Text('Non-Refundable (Tidak Dapat Dibatalkan)')),
-              DropdownMenuItem(value: 2, child: Text('Biaya 50% jika batal di bawah H-3')),
+              DropdownMenuItem(value: 0, child: Text('Gratis Batal s/d H-1', overflow: TextOverflow.ellipsis)),
+              DropdownMenuItem(value: 1, child: Text('Non-Refundable', overflow: TextOverflow.ellipsis)),
+              DropdownMenuItem(value: 2, child: Text('Biaya 50% di bawah H-3', overflow: TextOverflow.ellipsis)),
             ],
             onChanged: (val) => setState(() => _cancellationPolicy = val ?? 0),
             decoration: InputDecoration(
@@ -1181,12 +1132,20 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
                 child: Icon(icon, color: const Color(0xFF007A87), size: 20),
               ),
               const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
-                  Text(subtitle, style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+                    Text(subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1236,7 +1195,14 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
   Widget _buildDropdown() {
     return DropdownButtonFormField<String>(
       initialValue: _selectedCategory,
-      items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c, style: const TextStyle(fontSize: 12.5)))).toList(),
+      isExpanded: true,
+      items: _categories
+          .map((c) => DropdownMenuItem(
+              value: c,
+              child: Text(c,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5))))
+          .toList(),
       onChanged: (val) => setState(() => _selectedCategory = val ?? _selectedCategory),
       decoration: InputDecoration(
         filled: true,
@@ -1253,10 +1219,11 @@ class _AddRoomTypeScreenState extends State<AddRoomTypeScreen> {
   Widget _buildBedDropdown() {
     return DropdownButtonFormField<String>(
       initialValue: '1 King Bed',
+      isExpanded: true,
       items: const [
-        DropdownMenuItem(value: '1 King Bed', child: Text('1 King Bed (200x200)', style: TextStyle(fontSize: 12))),
-        DropdownMenuItem(value: '2 Twin Bed', child: Text('2 Twin Bed (100x200)', style: TextStyle(fontSize: 12))),
-        DropdownMenuItem(value: '1 Queen Bed', child: Text('1 Queen Bed (160x200)', style: TextStyle(fontSize: 12))),
+        DropdownMenuItem(value: '1 King Bed', child: Text('1 King Bed (200x200)', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12))),
+        DropdownMenuItem(value: '2 Twin Bed', child: Text('2 Twin Bed (100x200)', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12))),
+        DropdownMenuItem(value: '1 Queen Bed', child: Text('1 Queen Bed (160x200)', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12))),
       ],
       onChanged: (_) {},
       decoration: InputDecoration(

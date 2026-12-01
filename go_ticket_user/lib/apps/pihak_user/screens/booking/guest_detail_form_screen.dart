@@ -200,7 +200,9 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Total Pembayaran (${_args.nights} Malam)',
+                Text('Total (${_args.nights} Malam)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style:
                         const TextStyle(fontSize: 11, color: GT.muted)),
                 Wrap(
@@ -210,7 +212,7 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
                   children: [
                     Text(rp(_args.subtotal),
                         style: const TextStyle(
-                            fontSize: 22,
+                            fontSize: 20,
                             fontWeight: FontWeight.w800,
                             color: GT.teal)),
                     const GTChip('Termasuk Pajak',
@@ -220,11 +222,14 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
               ],
             ),
           ),
-          GTButton(
-            label: 'Lanjut ke Pembayaran',
-            trailing: Icons.arrow_forward_rounded,
-            height: 46,
-            onTap: _next,
+          const SizedBox(width: 8),
+          Flexible(
+            child: GTButton(
+              label: 'Lanjut Bayar',
+              trailing: Icons.arrow_forward_rounded,
+              height: 46,
+              onTap: _next,
+            ),
           ),
         ]),
       ),
@@ -275,12 +280,16 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
                   const Icon(Icons.meeting_room_outlined,
                       size: 14, color: GT.green),
                   const SizedBox(width: 4),
-                  Text(
-                    'Nomor Kamar: $_roomNumber (${_isAutoRoom ? "Otomatis" : "Manual"})',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: GT.green,
+                  Expanded(
+                    child: Text(
+                      'Nomor Kamar: $_roomNumber (${_isAutoRoom ? "Otomatis" : "Manual"})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: GT.green,
+                      ),
                     ),
                   ),
                 ]),
@@ -317,8 +326,10 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
                     color: GT.teal),
               ),
             ),
-            const GTChip('Sarapan Gratis',
-                bg: Color(0xFFDCFCE7), fg: GT.green),
+            const Flexible(
+              child: GTChip('Sarapan Gratis',
+                  bg: Color(0xFFDCFCE7), fg: GT.green),
+            ),
           ]),
         ),
       ]),
@@ -472,8 +483,12 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
             ),
           ),
           if (trailingLabel != null)
-            Text(trailingLabel,
-                style: const TextStyle(fontSize: 11, color: GT.muted)),
+            Flexible(
+              child: Text(trailingLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, color: GT.muted)),
+            ),
         ]),
         const SizedBox(height: 6),
         Container(
@@ -586,8 +601,7 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Konfirmasi & QR E-Tiket otomatis dikirimkan lewat WhatsApp '
-                'resmi Go Ticket.',
+                'QR E-Tiket dikirim otomatis ke WhatsApp Anda.',
                 style: TextStyle(fontSize: 11, color: GT.body, height: 1.4),
               ),
             ),
@@ -601,7 +615,7 @@ class _GuestDetailFormScreenState extends State<GuestDetailFormScreen> {
     return GTCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _cardHeader(Icons.room_service_outlined, 'Permintaan Khusus',
-            'Berdasarkan ketersediaan pihak resort saat check-in',
+            'Tergantung ketersediaan hotel saat check-in',
             trailing: const GTChip('Opsional')),
         Row(children: [
           Expanded(child: _check(_requestOptions[0])),

@@ -306,20 +306,27 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
         // 6 Digit PIN Boxes
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(6, (i) => _buildPinBox(i)),
+          children: List.generate(
+            6,
+            (i) => Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: i < 5 ? 6 : 0),
+                child: _buildPinBox(i),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 18),
 
-        // 4. Ingat Sesi di Perangkat Resmi
+        // 4. Ingat Sesi
         Row(
           children: [
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
-                    'Ingat Sesi di Perangkat Resmi',
+                    'Ingat Sesi',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -328,7 +335,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'Otorisasi terminal hotel terverifikasi (12 jam)',
+                    'Aktif selama 12 jam',
                     style: TextStyle(
                       fontSize: 11,
                       color: Color(0xFF64748B),
@@ -337,17 +344,14 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ],
               ),
             ),
-            SizedBox(
-              height: 24,
-              child: Switch(
-                value: _rememberSession,
-                thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
-                  return Colors.white;
-                }),
-                activeTrackColor: const Color(0xFF00C2FF),
-                inactiveTrackColor: const Color(0xFFE2E8F0),
-                onChanged: (val) => setState(() => _rememberSession = val),
-              ),
+            Switch(
+              value: _rememberSession,
+              thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
+                return Colors.white;
+              }),
+              activeTrackColor: const Color(0xFF00C2FF),
+              inactiveTrackColor: const Color(0xFFE2E8F0),
+              onChanged: (val) => setState(() => _rememberSession = val),
             ),
           ],
         ),
@@ -401,7 +405,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     final isFilled = controller.text.isNotEmpty;
 
     return Container(
-      width: 44,
       height: 48,
       decoration: BoxDecoration(
         color: const Color(0xFFF1F4FD),
@@ -451,68 +454,75 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
   /// Tombol Gradient Cyan -> Dark Teal
   Widget _buildGradientSubmitButton() {
-    return Container(
-      width: double.infinity,
-      height: 48,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF00C2FF),
-            Color(0xFF005E76),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              Color(0xFF00C2FF),
+              Color(0xFF005E76),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF00C2FF).withValues(alpha: 0.3),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
           ],
         ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00C2FF).withValues(alpha: 0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+        child: ElevatedButton(
+          onPressed: _isLoading ? null : _submitLogin,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
           ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: _isLoading ? null : _submitLogin,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-        ),
-        child: _isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(
-                    Icons.verified_user_rounded,
+          child: _isLoading
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
                     color: Colors.white,
-                    size: 18,
+                    strokeWidth: 2,
                   ),
-                  SizedBox(width: 8),
-                  Text(
-                    'Otorisasi & Buka Dashboard',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Icon(
+                      Icons.verified_user_rounded,
                       color: Colors.white,
+                      size: 18,
                     ),
-                  ),
-                  SizedBox(width: 8),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ],
-              ),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Masuk ke Dashboard',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

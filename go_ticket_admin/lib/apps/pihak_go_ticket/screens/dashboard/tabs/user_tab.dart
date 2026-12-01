@@ -179,9 +179,12 @@ class _UserTabState extends State<UserTab> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Edit Akun Pengguna',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    const Expanded(
+                      child: Text(
+                        'Edit Akun Pengguna',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
@@ -292,7 +295,11 @@ class _UserTabState extends State<UserTab> {
         );
         },
       ),
-    );
+    ).whenComplete(() {
+      nameCtrl.dispose();
+      emailCtrl.dispose();
+      phoneCtrl.dispose();
+    });
   }
 
   void _showAddUserModal() {
@@ -331,9 +338,12 @@ class _UserTabState extends State<UserTab> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Tambah Pengguna Baru',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      const Expanded(
+                        child: Text(
+                          'Tambah Pengguna',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -371,7 +381,9 @@ class _UserTabState extends State<UserTab> {
                                     : null,
                               ),
                               child: Text(
-                                'Administrator / Staf Hotel',
+                                'Staf Hotel',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 11.5,
@@ -401,7 +413,9 @@ class _UserTabState extends State<UserTab> {
                                     : null,
                               ),
                               child: Text(
-                                'Tamu / Pelanggan',
+                                'Tamu',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 11.5,
@@ -435,8 +449,9 @@ class _UserTabState extends State<UserTab> {
                     else
                       DropdownButtonFormField<String>(
                         initialValue: selectedHotelId,
+                        isExpanded: true,
                         decoration: InputDecoration(
-                          labelText: 'Mitra Penginapan / Hotel *',
+                          labelText: 'Mitra Hotel *',
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         ),
@@ -459,25 +474,29 @@ class _UserTabState extends State<UserTab> {
                     // Role / Jabatan
                     DropdownButtonFormField<String>(
                       initialValue: selectedRoleJabatan,
+                      isExpanded: true,
                       decoration: InputDecoration(
-                        labelText: 'Jabatan / Posisi *',
+                        labelText: 'Jabatan *',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       ),
                       items: const [
                         DropdownMenuItem(
                           value: 'administrator',
-                          child: Text('Administrator Hotel (Owner / General Manager)',
+                          child: Text('Administrator Hotel',
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                         ),
                         DropdownMenuItem(
                           value: 'front_office',
-                          child: Text('Front Office (Resepsionis / Kasir)',
+                          child: Text('Front Office',
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 12)),
                         ),
                         DropdownMenuItem(
                           value: 'maintenance',
-                          child: Text('Maintenance (Housekeeping / Teknisi)',
+                          child: Text('Maintenance',
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 12)),
                         ),
                       ],
@@ -561,16 +580,17 @@ class _UserTabState extends State<UserTab> {
                         Expanded(
                           child: DropdownButtonFormField<String>(
                             initialValue: selectedShift,
+                            isExpanded: true,
                             decoration: InputDecoration(
-                              labelText: 'Shift Tugas',
+                              labelText: 'Shift',
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                             ),
                             items: const [
-                              DropdownMenuItem(value: 'General', child: Text('General (Normal)', style: TextStyle(fontSize: 11.5))),
-                              DropdownMenuItem(value: 'Pagi', child: Text('Pagi (07-15)', style: TextStyle(fontSize: 11.5))),
-                              DropdownMenuItem(value: 'Siang', child: Text('Siang (15-23)', style: TextStyle(fontSize: 11.5))),
-                              DropdownMenuItem(value: 'Malam', child: Text('Malam (23-07)', style: TextStyle(fontSize: 11.5))),
+                              DropdownMenuItem(value: 'General', child: Text('General', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5))),
+                              DropdownMenuItem(value: 'Pagi', child: Text('Pagi (07-15)', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5))),
+                              DropdownMenuItem(value: 'Siang', child: Text('Siang (15-23)', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5))),
+                              DropdownMenuItem(value: 'Malam', child: Text('Malam (23-07)', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5))),
                             ],
                             onChanged: (val) {
                               if (val != null) setModalState(() => selectedShift = val);
@@ -690,8 +710,10 @@ class _UserTabState extends State<UserTab> {
                         }
                       },
                       child: Text(
-                        accountType == 0 ? '+ Daftarkan Akun Staf Hotel' : '+ Daftarkan Pengguna Tamu',
+                        accountType == 0 ? 'Daftarkan Staf Hotel' : 'Daftarkan Tamu',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
@@ -701,7 +723,13 @@ class _UserTabState extends State<UserTab> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      nameCtrl.dispose();
+      emailCtrl.dispose();
+      passCtrl.dispose();
+      phoneCtrl.dispose();
+      nikCtrl.dispose();
+    });
   }
 
   void _showUserDetail(UserModel u) {
@@ -733,27 +761,29 @@ class _UserTabState extends State<UserTab> {
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildDetailRow('ID Pengguna', u.id),
-            _buildDetailRow('Email', u.email ?? '-'),
-            _buildDetailRow('No. Telepon', u.phoneNumber ?? '-'),
-            _buildDetailRow('Role Sistem', u.role.displayName),
-            if (u.isHotelStaff)
-              _buildDetailRow(
-                'Mitra Hotel',
-                _hotelMap[u.managedHotelId]?.name ??
-                    (u.managedHotelId != null ? 'Hotel #${u.managedHotelId}' : '-'),
-              ),
-            _buildDetailRow('Status Akun', u.isActive ? 'Aktif' : 'Tersuspend'),
-            if (u.createdAt != null)
-              _buildDetailRow(
-                'Terdaftar Pada',
-                '${u.createdAt!.day}/${u.createdAt!.month}/${u.createdAt!.year}',
-              ),
-          ],
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildDetailRow('ID Pengguna', u.id),
+              _buildDetailRow('Email', u.email ?? '-'),
+              _buildDetailRow('No. Telepon', u.phoneNumber ?? '-'),
+              _buildDetailRow('Role Sistem', u.role.displayName),
+              if (u.isHotelStaff)
+                _buildDetailRow(
+                  'Mitra Hotel',
+                  _hotelMap[u.managedHotelId]?.name ??
+                      (u.managedHotelId != null ? 'Hotel #${u.managedHotelId}' : '-'),
+                ),
+              _buildDetailRow('Status Akun', u.isActive ? 'Aktif' : 'Tersuspend'),
+              if (u.createdAt != null)
+                _buildDetailRow(
+                  'Terdaftar Pada',
+                  '${u.createdAt!.day}/${u.createdAt!.month}/${u.createdAt!.year}',
+                ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -835,7 +865,7 @@ class _UserTabState extends State<UserTab> {
               ),
               SizedBox(height: 4),
               Text(
-                'Kelola izin akses, akun tamu, serta status akun pengguna',
+                'Kelola akun staf hotel dan tamu',
                 style: TextStyle(
                   fontSize: 11.5,
                   color: Color(0xFF64748B),
@@ -846,27 +876,32 @@ class _UserTabState extends State<UserTab> {
           const SizedBox(height: 14),
 
           // 2. Tombol Tambah Pengguna Baru
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: ElevatedButton.icon(
-              onPressed: _showAddUserModal,
-              icon: const Icon(Icons.person_add_alt_1_rounded,
-                  size: 18, color: Colors.white),
-              label: const Text(
-                '+ Tambah Pengguna Baru',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 44),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _showAddUserModal,
+                icon: const Icon(Icons.person_add_alt_1_rounded,
+                    size: 18, color: Colors.white),
+                label: const Text(
+                  'Tambah Pengguna',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00C2FF),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00C2FF),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  elevation: 0,
                 ),
-                elevation: 0,
               ),
             ),
           ),
@@ -1086,12 +1121,15 @@ class _UserTabState extends State<UserTab> {
         children: [
           Icon(icon, size: 16, color: const Color(0xFF00758F)),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF0F172A),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF0F172A),
+              ),
             ),
           ),
           Text(
@@ -1156,13 +1194,17 @@ class _UserTabState extends State<UserTab> {
             const Icon(Icons.apartment_rounded,
                 size: 16, color: Color(0xFF00758F)),
             const SizedBox(width: 6),
-            Text(
-              'KARYAWAN HOTEL BERDASARKAN MITRA (${hotelStaffList.length})',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF00758F),
-                letterSpacing: 0.5,
+            Expanded(
+              child: Text(
+                'STAF HOTEL (${hotelStaffList.length})',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF00758F),
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
           ],
@@ -1230,13 +1272,17 @@ class _UserTabState extends State<UserTab> {
               const Icon(Icons.people_outline_rounded,
                   size: 16, color: Color(0xFF64748B)),
               const SizedBox(width: 6),
-              Text(
-                'DAFTAR TAMU / PELANGGAN (${customerList.length})',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF64748B),
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  'TAMU (${customerList.length})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF64748B),
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ],
@@ -1335,21 +1381,25 @@ class _UserTabState extends State<UserTab> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: adminCount > 0
-                        ? const Color(0xFF16A34A)
-                        : Colors.orange,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${staffList.length} Karyawan${adminCount > 0 ? " • Ada Admin" : " • Belum Ada Admin"}',
-                    style: const TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                Flexible(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: adminCount > 0
+                          ? const Color(0xFF16A34A)
+                          : Colors.orange,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${staffList.length} Staf',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -1473,14 +1523,18 @@ class _UserTabState extends State<UserTab> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      u.isActive ? 'Aktif' : 'Nonaktif / Tersuspend',
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w600,
-                        color: u.isActive
-                            ? const Color(0xFF16A34A)
-                            : const Color(0xFFDC2626),
+                    Flexible(
+                      child: Text(
+                        u.isActive ? 'Aktif' : 'Nonaktif / Tersuspend',
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          color: u.isActive
+                              ? const Color(0xFF16A34A)
+                              : const Color(0xFFDC2626),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -1619,23 +1673,27 @@ class _UserTabState extends State<UserTab> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: u.role == UserRole.customer
-                              ? const Color(0xFFF1F5F9)
-                              : const Color(0xFFEDE9FE),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          u.role.displayName,
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
                             color: u.role == UserRole.customer
-                                ? const Color(0xFF475569)
-                                : const Color(0xFF7C3AED),
+                                ? const Color(0xFFF1F5F9)
+                                : const Color(0xFFEDE9FE),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            u.role.displayName,
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              color: u.role == UserRole.customer
+                                  ? const Color(0xFF475569)
+                                  : const Color(0xFF7C3AED),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),

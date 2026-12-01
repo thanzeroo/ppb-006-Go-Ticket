@@ -64,9 +64,12 @@ class _KeuanganTabState extends State<KeuanganTab> {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator(color: Color(0xFF00C2FF)));
     }
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      children: [
+    return RefreshIndicator(
+      onRefresh: _loadData,
+      color: const Color(0xFF0096B4),
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        children: [
         // 1. Header Title & Subtitle
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,7 +101,7 @@ class _KeuanganTabState extends State<KeuanganTab> {
                   ),
                   SizedBox(height: 3),
                   Text(
-                    'Rekapitulasi pendapatan kotor, omzet bersih, dan transaksi pembayaran.',
+                    'Rekap pendapatan & transaksi pembayaran.',
                     style: TextStyle(
                       fontSize: 11.5,
                       color: Color(0xFF64748B),
@@ -145,7 +148,8 @@ class _KeuanganTabState extends State<KeuanganTab> {
         // 5. Data Transaksi Tiap Pembayaran (Pagination 10 data, simple uang masuk)
         _buildTransactionsCard(),
         const SizedBox(height: 24),
-      ],
+        ],
+      ),
     );
   }
 
@@ -249,13 +253,17 @@ class _KeuanganTabState extends State<KeuanganTab> {
           const SizedBox(height: 6),
 
           // Big Amount
-          Text(
-            netRev > 0 ? CurrencyFormatter.toRupiah(netRev.round()) : 'Rp 0',
-            style: const TextStyle(
-              fontSize: 27,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              letterSpacing: -0.5,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              netRev > 0 ? CurrencyFormatter.toRupiah(netRev.round()) : 'Rp 0',
+              style: const TextStyle(
+                fontSize: 27,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+                letterSpacing: -0.5,
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -282,17 +290,22 @@ class _KeuanganTabState extends State<KeuanganTab> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      totalRev > 0 ? CurrencyFormatter.toRupiah(totalRev.round()) : 'Rp 0',
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        totalRev > 0 ? CurrencyFormatter.toRupiah(totalRev.round()) : 'Rp 0',
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,12 +318,16 @@ class _KeuanganTabState extends State<KeuanganTab> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      komisi > 0 ? CurrencyFormatter.toRupiah(komisi.round()) : 'Rp 0',
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        komisi > 0 ? CurrencyFormatter.toRupiah(komisi.round()) : 'Rp 0',
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -397,21 +414,28 @@ class _KeuanganTabState extends State<KeuanganTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.receipt_long_rounded,
-                      size: 18, color: Color(0xFF0096B4)),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Data Transaksi Pembayaran',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.receipt_long_rounded,
+                        size: 18, color: Color(0xFF0096B4)),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Riwayat Transaksi',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -466,44 +490,53 @@ class _KeuanganTabState extends State<KeuanganTab> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.arrow_downward_rounded,
-                            size: 16,
-                            color: Color(0xFF16A34A),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Uang Masuk',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF0F172A),
-                              ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '$metode • Ref: $noRef',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: Color(0xFF64748B),
-                              ),
+                            child: const Icon(
+                              Icons.arrow_downward_rounded,
+                              size: 16,
+                              color: Color(0xFF16A34A),
                             ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Uang Masuk',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '$metode • Ref: $noRef',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [

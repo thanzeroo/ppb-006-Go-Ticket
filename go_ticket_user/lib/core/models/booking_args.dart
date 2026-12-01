@@ -49,13 +49,11 @@ class BookingArgs {
     this.email = '',
     this.phone = '',
     this.promoApplied = true,
-    this.paymentMethod = 'QRIS / GoPay Instan',
+    this.paymentMethod = 'QRIS DANA Bisnis',
   });
 
-  static const defaultImage =
-      'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800';
-  static const defaultRoomImage =
-      'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800';
+  static const defaultImage = '';
+  static const defaultRoomImage = '';
 
   /// Dibuat dari argumen hotel (Map dari tab Beranda/Cari/Tersimpan) atau default.
   factory BookingArgs.fromHotel(dynamic arg) {
@@ -78,16 +76,20 @@ class BookingArgs {
             listedOriginalPrice?.toString() ?? '',
           );
     final validPrice = parsedPrice > 0 ? parsedPrice : 850000;
+    final hotelImg =
+        (m['imageUrl'] ?? m['foto_utama'] ?? m['mainImageUrl'] ?? '').toString();
+    final roomImg =
+        (m['roomImage'] ?? (hotelImg.isNotEmpty ? hotelImg : '')).toString();
     return BookingArgs(
       hotelId: (m['id'] ?? m['id_penginapan'] ?? '').toString(),
       hotelName: (m['name'] ?? m['nama_properti'] ?? 'Penginapan').toString(),
       hotelType: (m['type'] ?? 'HOTEL').toString(),
       location: (m['location'] ?? m['alamat_lengkap'] ?? 'Indonesia').toString(),
-      imageUrl: (m['imageUrl'] ?? m['foto_utama'] ?? defaultImage).toString(),
+      imageUrl: hotelImg,
       rating: (m['rating'] ?? '5.0').toString(),
       roomId: (m['id_tipe_kamar'] ?? m['roomId'] ?? '').toString(),
       roomName: (m['roomName'] ?? m['nama_tipe'] ?? 'Standard Room').toString(),
-      roomImage: defaultRoomImage,
+      roomImage: roomImg,
       roomPrice: validPrice,
       originalPrice:
           parsedOriginalPrice > validPrice ? parsedOriginalPrice : null,

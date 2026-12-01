@@ -33,8 +33,7 @@ class _VoucherScreenState extends State<VoucherScreen> {
   List<_Voucher> _available = [];
   final List<_Voucher> _used = [];
 
-  static const _defaultImg =
-      'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300';
+  static const _defaultImg = '';
 
   @override
   void initState() {
@@ -149,11 +148,15 @@ class _VoucherScreenState extends State<VoucherScreen> {
                         Row(children: const [
                           Icon(Icons.confirmation_number, color: GT.teal),
                           SizedBox(width: 8),
-                          Text('Klaim Kode Promo',
-                              style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: GT.ink)),
+                          Expanded(
+                            child: Text('Klaim Kode Promo',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    color: GT.ink)),
+                          ),
                         ]),
                         const SizedBox(height: 12),
                         Row(children: [
@@ -289,12 +292,23 @@ class _VoucherScreenState extends State<VoucherScreen> {
                 Flexible(
                     child: GTChip(v.badge,
                         icon: Icons.star, bg: GT.sky, fg: GT.teal)),
-                const Spacer(),
-                GTChip(v.tag, bg: tagBg, fg: tagFg),
+                const SizedBox(width: 8),
+                Flexible(child: GTChip(v.tag, bg: tagBg, fg: tagFg)),
               ]),
               const SizedBox(height: 12),
               Row(children: [
-                GTImage(v.image, height: 62, width: 62, radius: 10),
+                v.image.trim().isEmpty
+                    ? Container(
+                        width: 62,
+                        height: 62,
+                        decoration: BoxDecoration(
+                          color: GT.sky,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.confirmation_number_outlined,
+                            color: GT.teal, size: 28),
+                      )
+                    : GTImage(v.image, height: 62, width: 62, radius: 10),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -316,11 +330,15 @@ class _VoucherScreenState extends State<VoucherScreen> {
                       Row(children: [
                         const Icon(Icons.event, size: 13, color: GT.teal),
                         const SizedBox(width: 4),
-                        Text(v.valid,
-                            style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: GT.teal)),
+                        Expanded(
+                          child: Text(v.valid,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: GT.teal)),
+                        ),
                       ]),
                     ],
                   ),
@@ -357,7 +375,7 @@ class _VoucherScreenState extends State<VoucherScreen> {
                 const SizedBox(width: 10),
                 if (!_history)
                   GTButton(
-                    label: 'Gunakan Sekarang',
+                    label: 'Pakai',
                     trailing: Icons.arrow_forward,
                     height: 46,
                     color: GT.teal,

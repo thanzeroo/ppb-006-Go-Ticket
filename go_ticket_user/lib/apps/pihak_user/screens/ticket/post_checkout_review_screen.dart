@@ -252,7 +252,12 @@ class _PostCheckoutReviewScreenState extends State<PostCheckoutReviewScreen> {
                       child: const Text('STATUS: SELESAI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF16A34A))),
                     ),
                     const SizedBox(width: 6),
-                    Text('Kamar $roomNum', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.grey)),
+                    Flexible(
+                      child: Text('Kamar $roomNum',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.grey)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -268,23 +273,26 @@ class _PostCheckoutReviewScreenState extends State<PostCheckoutReviewScreen> {
   }
 
   Widget _buildOverallStars() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(5, (index) {
-        return GestureDetector(
-          onTap: () => setState(() => _overallRating = index + 1),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Icon(
-              index < _overallRating
-                  ? Icons.star_rounded
-                  : Icons.star_outline_rounded,
-              size: 44,
-              color: AppColors.warning,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(5, (index) {
+          return GestureDetector(
+            onTap: () => setState(() => _overallRating = index + 1),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Icon(
+                index < _overallRating
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
+                size: 44,
+                color: AppColors.warning,
+              ),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 
@@ -337,12 +345,16 @@ class _PostCheckoutReviewScreenState extends State<PostCheckoutReviewScreen> {
             children: const [
               Icon(Icons.verified_user_rounded, color: Color(0xFF16A34A), size: 18),
               SizedBox(width: 6),
-              Text(
-                'Verifikasi Menginap Go Ticket',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF16A34A),
+              Expanded(
+                child: Text(
+                  'Verifikasi Menginap Go Ticket',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF16A34A),
+                  ),
                 ),
               ),
             ],

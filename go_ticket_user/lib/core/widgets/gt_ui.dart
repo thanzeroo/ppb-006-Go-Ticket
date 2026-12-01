@@ -170,6 +170,7 @@ class GTButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 14,
@@ -195,35 +196,48 @@ class GTImage extends StatelessWidget {
   final double? height;
   final double? width;
   final double radius;
-  const GTImage(this.url,
-      {super.key, this.height, this.width, this.radius = 16});
+  final int? cacheWidth;
+  const GTImage(
+    this.url, {
+    super.key,
+    this.height,
+    this.width,
+    this.radius = 16,
+    this.cacheWidth,
+  });
 
   @override
   Widget build(BuildContext context) {
     final cleanUrl = url.trim();
+    if (cleanUrl.isEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: _placeholder(),
+      );
+    }
+
+    final resolvedCacheWidth = cacheWidth ??
+        (width != null && width!.isFinite ? (width! * 2.5).round() : 800);
     final isLocal = cleanUrl.startsWith('/') || cleanUrl.startsWith('file://');
 
     Widget imageWidget;
     if (isLocal) {
       final path = cleanUrl.startsWith('file://') ? cleanUrl.substring(7) : cleanUrl;
-      final file = File(path);
-      if (file.existsSync()) {
-        imageWidget = Image.file(
-          file,
-          height: height,
-          width: width,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _placeholder(),
-        );
-      } else {
-        imageWidget = _placeholder();
-      }
+      imageWidget = Image.file(
+        File(path),
+        height: height,
+        width: width,
+        fit: BoxFit.cover,
+        cacheWidth: resolvedCacheWidth,
+        errorBuilder: (context, error, stackTrace) => _placeholder(),
+      );
     } else {
       imageWidget = Image.network(
         cleanUrl,
         height: height,
         width: width,
         fit: BoxFit.cover,
+        cacheWidth: resolvedCacheWidth,
         errorBuilder: (context, error, stackTrace) => _placeholder(),
         loadingBuilder: (c, child, p) => p == null
             ? child

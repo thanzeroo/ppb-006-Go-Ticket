@@ -30,6 +30,14 @@ class AdministratorDashboardScreen extends StatefulWidget {
 class _AdministratorDashboardScreenState
     extends State<AdministratorDashboardScreen> {
   int _selectedTab = 0;
+  final Set<int> _visitedTabs = {0};
+
+  static const _tabs = [
+    (Icons.bar_chart_rounded, 'Dashboard'),
+    (Icons.bed_outlined, 'Kamar & Tarif'),
+    (Icons.badge_outlined, 'Staf & Tim'),
+    (Icons.account_balance_wallet_outlined, 'Keuangan'),
+  ];
 
   List<RoomTypeData> _rooms = [];
   List<StaffData> _staff = [];
@@ -61,9 +69,8 @@ class _AdministratorDashboardScreenState
           weekendPrice: CurrencyFormatter.toRupiah(r.weekendPrice ?? r.pricePerNight),
           weekendNote: 'Tarif Weekend',
           amenities: r.facilities,
-          photoCount: r.imageUrls.length,
-          imageUrl: r.mainImageUrl ??
-              'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&auto=format&fit=crop',
+          photoCount: r.mainImageUrl != null && r.mainImageUrl!.isNotEmpty ? 1 : 0,
+          imageUrl: r.mainImageUrl ?? '',
         );
       }).toList();
 
@@ -211,18 +218,19 @@ class _AdministratorDashboardScreenState
 
   @override
   Widget build(BuildContext context) {
-    final tabs = [
-      (Icons.bar_chart_rounded, 'Dashboard'),
-      (Icons.bed_outlined, 'Kamar & Tarif'),
-      (Icons.badge_outlined, 'Staf & Tim'),
-      (Icons.account_balance_wallet_outlined, 'Keuangan'),
-    ];
-
     final tabViews = [
-      const AdministratorDashboardTab(),
-      KamarTarifTab(rooms: _rooms, onRefresh: _loadData),
-      StafTimTab(staff: _staff, onRefresh: _loadData),
-      KeuanganTab(transactions: _transactions),
+      _visitedTabs.contains(0)
+          ? const AdministratorDashboardTab()
+          : const SizedBox.shrink(),
+      _visitedTabs.contains(1)
+          ? KamarTarifTab(rooms: _rooms, onRefresh: _loadData)
+          : const SizedBox.shrink(),
+      _visitedTabs.contains(2)
+          ? StafTimTab(staff: _staff, onRefresh: _loadData)
+          : const SizedBox.shrink(),
+      _visitedTabs.contains(3)
+          ? KeuanganTab(transactions: _transactions)
+          : const SizedBox.shrink(),
     ];
 
     return Stack(
@@ -246,7 +254,7 @@ class _AdministratorDashboardScreenState
                 ),
 
                 // Bottom Navigation Bar
-                _buildBottomNav(tabs),
+                _buildBottomNav(_tabs),
               ],
             ),
           ),
@@ -308,23 +316,27 @@ class _AdministratorDashboardScreenState
             ),
           ),
           const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: cLight,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: cLightActive),
-            ),
-            child: const Text(
-              'Administrator',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: cDarkActive,
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: cLight,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: cLightActive),
+              ),
+              child: const Text(
+                'Administrator',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: cDarkActive,
+                ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           // Tombol Logout (Hanya Icon)
           Tooltip(
             message: 'Keluar',
@@ -362,29 +374,36 @@ class _AdministratorDashboardScreenState
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: List.generate(tabs.length, (i) {
           final isSel = _selectedTab == i;
-          return InkWell(
-            onTap: () => setState(() => _selectedTab = i),
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    tabs[i].$1,
-                    size: 22,
-                    color: isSel ? cDarkActive : const Color(0xFF64748B),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tabs[i].$2,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
+          return Expanded(
+            child: InkWell(
+              onTap: () => setState(() {
+                _selectedTab = i;
+                _visitedTabs.add(i);
+              }),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      tabs[i].$1,
+                      size: 22,
                       color: isSel ? cDarkActive : const Color(0xFF64748B),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      tabs[i].$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,
+                        color: isSel ? cDarkActive : const Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );

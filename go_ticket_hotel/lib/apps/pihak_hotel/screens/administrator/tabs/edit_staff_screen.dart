@@ -213,12 +213,14 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
             Icon(Icons.warning_amber_rounded,
                 color: Color(0xFFDC2626), size: 26),
             SizedBox(width: 8),
-            Text('Hapus Akun Karyawan?',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            Expanded(
+              child: Text('Hapus Akun Karyawan?',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            ),
           ],
         ),
         content: Text(
-          'Apakah Anda yakin ingin menghapus akun ${_nameController.text} (${widget.staffId}) secara permanen? Data dan kredensial login akan terhapus.',
+          'Hapus akun ${_nameController.text} (${widget.staffId}) secara permanen? Kredensial login akan terhapus.',
           style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
         ),
         actions: [
@@ -305,13 +307,17 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
               errorBuilder: (context, error, stackTrace) => const SizedBox(),
             ),
             const SizedBox(width: 8),
-            const Text(
-              'Kelola Akses & Data Karyawan',
-              style: TextStyle(
-                color: Color(0xFF0F172A),
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+            const Flexible(
+              child: Text(
+                'Kelola Akses Karyawan',
+                style: TextStyle(
+                  color: Color(0xFF0F172A),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -404,7 +410,9 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -421,7 +429,6 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
                             color: Color(0xFF64748B)),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 7, vertical: 2),
@@ -449,6 +456,8 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF0F172A)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -461,16 +470,20 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
                           : const Color(0xFF94A3B8),
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      _isDuty
-                          ? 'Aktif Bertugas (On-Duty)'
-                          : 'Sedang Libur (Off-Duty)',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: _isDuty
-                            ? const Color(0xFF16A34A)
-                            : const Color(0xFF64748B),
+                    Expanded(
+                      child: Text(
+                        _isDuty
+                            ? 'Aktif Bertugas (On-Duty)'
+                            : 'Sedang Libur (Off-Duty)',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: _isDuty
+                              ? const Color(0xFF16A34A)
+                              : const Color(0xFF64748B),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -769,12 +782,16 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
                     Icon(Icons.check_circle,
                         size: 16, color: Color(0xFF16A34A)),
                     SizedBox(width: 6),
-                    Text(
-                      'Akun Aktif',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF15803D)),
+                    Flexible(
+                      child: Text(
+                        'Akun Aktif',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF15803D)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -805,12 +822,16 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
                   children: const [
                     Icon(Icons.block, size: 16, color: Color(0xFFDC2626)),
                     SizedBox(width: 6),
-                    Text(
-                      'Non-aktifkan',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFDC2626)),
+                    Flexible(
+                      child: Text(
+                        'Non-aktifkan',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFFDC2626)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -838,19 +859,23 @@ class _EditStaffScreenState extends State<EditStaffScreen> {
               Icon(Icons.warning_amber_rounded,
                   color: Color(0xFFDC2626), size: 20),
               SizedBox(width: 8),
-              Text(
-                'Tindakan Kritis / Hapus Akun',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF991B1B),
+              Expanded(
+                child: Text(
+                  'Hapus Akun Karyawan',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF991B1B),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
           const Text(
-            'Menghapus akun akan mencabut seluruh hak akses karyawan ini dan menghapus profilnya secara permanen dari database hotel.',
+            'Akses dan profil karyawan ini akan dihapus permanen.',
             style: TextStyle(fontSize: 11, color: Color(0xFFB91C1C), height: 1.3),
           ),
           const SizedBox(height: 12),

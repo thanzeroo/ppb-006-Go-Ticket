@@ -188,36 +188,41 @@ class _PromoTabState extends State<PromoTab> {
           ),
           const SizedBox(height: 14),
 
-          // 3. Primary Action Button: + Buat Voucher Promo Baru
-          SizedBox(
-            width: double.infinity,
-            height: 46,
-            child: ElevatedButton.icon(
-              onPressed: () async {
-                final result = await Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const TambahPromoScreen()),
-                );
-                if (result == true) {
-                  _loadPromos();
-                }
-              },
-              icon: const Icon(Icons.confirmation_number_outlined,
-                  size: 18, color: Colors.white),
-              label: const Text(
-                '+ Buat Voucher Promo Baru',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
+          // 3. Primary Action Button: Buat Voucher Promo
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 46),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TambahPromoScreen()),
+                  );
+                  if (result == true) {
+                    _loadPromos();
+                  }
+                },
+                icon: const Icon(Icons.confirmation_number_outlined,
+                    size: 18, color: Colors.white),
+                label: const Text(
+                  'Buat Voucher Promo',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00C2FF),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00C2FF),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  elevation: 0,
                 ),
-                elevation: 0,
               ),
             ),
           ),
@@ -361,10 +366,10 @@ class _PromoTabState extends State<PromoTab> {
                   const SizedBox(width: 8),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFE2E8F0),
-                      shape: BoxShape.circle,
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE2E8F0),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '${_filteredPromos.length}',
@@ -401,7 +406,7 @@ class _PromoTabState extends State<PromoTab> {
                       size: 40, color: Color(0xFF94A3B8)),
                   SizedBox(height: 10),
                   Text(
-                    'Tidak ada voucher promo yang cocok',
+                    'Belum ada promo cocok',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -410,7 +415,7 @@ class _PromoTabState extends State<PromoTab> {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Ubah kata kunci pencarian atau sesuaikan pilihan filter.',
+                    'Ubah kata kunci atau filter.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
                   ),
@@ -556,46 +561,52 @@ class _PromoTabState extends State<PromoTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE0F4FB),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      discountBadge,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0284C7),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE0F4FB),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          discountBadge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0284C7),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFFEE2E2),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      isActive ? 'Aktif' : 'Nonaktif',
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
+                    const SizedBox(width: 8),
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
                         color: isActive
-                            ? const Color(0xFF16A34A)
-                            : const Color(0xFFDC2626),
+                            ? const Color(0xFFDCFCE7)
+                            : const Color(0xFFFEE2E2),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        isActive ? 'Aktif' : 'Nonaktif',
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: isActive
+                              ? const Color(0xFF16A34A)
+                              : const Color(0xFFDC2626),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, size: 20, color: Color(0xFF64748B)),
@@ -669,47 +680,62 @@ class _PromoTabState extends State<PromoTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              InkWell(
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: code));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Kode "$code" berhasil disalin ke clipboard')),
-                  );
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.copy, size: 12, color: Color(0xFF0284C7)),
-                      const SizedBox(width: 4),
-                      Text(
-                        code,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          fontFamily: 'monospace',
-                          color: Color(0xFF0F172A),
+              Flexible(
+                child: InkWell(
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: code));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Kode "$code" disalin')),
+                    );
+                  },
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFCBD5E1)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.copy, size: 12, color: Color(0xFF0284C7)),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            code,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              fontFamily: 'monospace',
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-              Row(
-                children: [
-                  const Icon(Icons.event_outlined, size: 12, color: Color(0xFF94A3B8)),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Berlaku s/d $expired',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-                  ),
-                ],
+              const SizedBox(width: 8),
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.event_outlined, size: 12, color: Color(0xFF94A3B8)),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        's/d $expired',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

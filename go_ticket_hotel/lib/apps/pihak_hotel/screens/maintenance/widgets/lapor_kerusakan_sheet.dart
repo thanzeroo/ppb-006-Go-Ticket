@@ -196,12 +196,16 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: MediaQuery.of(context).size.height * 0.94,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.94,
+      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           // Header Bar
           Padding(
@@ -209,36 +213,44 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEE2E2),
-                        borderRadius: BorderRadius.circular(10),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEE2E2),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.build_circle_rounded,
+                            color: Color(0xFFDC2626), size: 22),
                       ),
-                      child: const Icon(Icons.build_circle_rounded,
-                          color: Color(0xFFDC2626), size: 22),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          'Lapor Kerusakan Fasilitas',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Lapor Kerusakan',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF0F172A),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Laporan & foto bukti kerusakan',
+                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                        Text(
-                          'Formulir cepat & bukti foto kerusakan',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -282,28 +294,27 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
                         ),
                         const SizedBox(height: 12),
 
-                        // Pilih Lantai Berapa
+                        // Pilih Lantai
                         const Text(
-                          'Terjadi di Lantai Berapa?',
+                          'Pilih Lantai',
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
                         ),
                         const SizedBox(height: 6),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
                           children: [1, 2, 3, 4, 5].map((fl) {
                             final isSel = _selectedFloor == fl;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text('Lantai $fl'),
-                                selected: isSel,
-                                selectedColor: const Color(0xFF007A87),
-                                labelStyle: TextStyle(
-                                  color: isSel ? Colors.white : const Color(0xFF334155),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11.5,
-                                ),
-                                onSelected: (_) => setState(() => _selectedFloor = fl),
+                            return ChoiceChip(
+                              label: Text('Lt. $fl'),
+                              selected: isSel,
+                              selectedColor: const Color(0xFF007A87),
+                              labelStyle: TextStyle(
+                                color: isSel ? Colors.white : const Color(0xFF334155),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11.5,
                               ),
+                              onSelected: (_) => setState(() => _selectedFloor = fl),
                             );
                           }).toList(),
                         ),
@@ -311,14 +322,14 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
 
                         // Nomor Kamar
                         const Text(
-                          'Nomor Kamar Berapa?',
+                          'Nomor Kamar / Lokasi',
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
                         ),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _roomController,
                           decoration: InputDecoration(
-                            hintText: 'Contoh: 101, 204, atau Area Koridor',
+                            hintText: 'Contoh: 101, 204, atau Koridor',
                             prefixIcon: const Icon(Icons.meeting_room_outlined, color: Color(0xFF0284C7)),
                             filled: true,
                             fillColor: Colors.white,
@@ -342,6 +353,7 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     initialValue: _selectedCategory,
+                    isExpanded: true,
                     items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                     onChanged: (val) => setState(() => _selectedCategory = val ?? _selectedCategory),
                     decoration: InputDecoration(
@@ -502,7 +514,7 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Waktu dan time log submit akan otomatis tersemat saat Anda menekan tombol Kirim Tiket.',
+                            'Waktu laporan tercatat otomatis saat dikirim.',
                             style: TextStyle(fontSize: 11, color: Color(0xFF005E73)),
                           ),
                         ),
@@ -524,8 +536,10 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       child: Text(
-                        _isSubmitting ? 'Mengirim...' : 'Kirim Tiket Laporan Kerusakan',
+                        _isSubmitting ? 'Mengirim...' : 'Kirim Laporan',
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
@@ -554,6 +568,8 @@ class _LaporKerusakanModalContentState extends State<LaporKerusakanModalContent>
           alignment: Alignment.center,
           child: Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: isSel ? FontWeight.w800 : FontWeight.w600,

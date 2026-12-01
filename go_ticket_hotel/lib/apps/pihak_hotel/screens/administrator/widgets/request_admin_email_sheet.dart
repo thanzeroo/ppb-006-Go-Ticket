@@ -114,47 +114,53 @@ class _RequestAdminEmailSheetState extends State<RequestAdminEmailSheet> {
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Permohonan penambahan akun Administrator telah diteruskan via email ke:',
-              style: TextStyle(fontSize: 12, color: Color(0xFF475569)),
-            ),
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(10),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Permohonan diteruskan via email ke:',
+                style: TextStyle(fontSize: 12, color: Color(0xFF475569)),
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.email_outlined, size: 16, color: Color(0xFF00758F)),
-                  const SizedBox(width: 8),
-                  Text(
-                    _targetEmailController.text.trim(),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.email_outlined, size: 16, color: Color(0xFF00758F)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _targetEmailController.text.trim(),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F172A),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Calon Admin: $name ($email)',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0284C7)),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Super Admin / Pihak Go Ticket akan memverifikasi permohonan properti hotel Anda dalam 1x24 jam kerja.',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-            ),
-          ],
+              const SizedBox(height: 10),
+              Text(
+                'Calon Admin: $name ($email)',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0284C7)),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Go Ticket akan memverifikasi dalam 1x24 jam kerja.',
+                style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              ),
+            ],
+          ),
         ),
         actions: [
           ElevatedButton(
@@ -186,12 +192,16 @@ class _RequestAdminEmailSheetState extends State<RequestAdminEmailSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: MediaQuery.of(context).size.height * 0.92,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.92,
+      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           // Header Bar
           Padding(
@@ -199,36 +209,44 @@ class _RequestAdminEmailSheetState extends State<RequestAdminEmailSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE0F4FB),
-                        borderRadius: BorderRadius.circular(10),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE0F4FB),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.forward_to_inbox_rounded,
+                            color: Color(0xFF00758F), size: 22),
                       ),
-                      child: const Icon(Icons.forward_to_inbox_rounded,
-                          color: Color(0xFF00758F), size: 22),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          'Pengajuan Akun Administrator',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pengajuan Akun Admin',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF0F172A),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Kirim permohonan via email ke Go Ticket',
+                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                        Text(
-                          'Kirim via email ke pihak Go Ticket',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -350,15 +368,15 @@ class _RequestAdminEmailSheetState extends State<RequestAdminEmailSheet> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Input 5: Alasan Permohonan / Catatan Pengajuan
-                  const Text('Alasan / Kebutuhan Penambahan Akun Administrator *',
+                  // Input 5: Alasan Permohonan
+                  const Text('Alasan Pengajuan *',
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _reasonController,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      hintText: 'Tuliskan alasan pengajuan, misalnya: Penambahan General Manager baru atau rotasi tim keuangan properti...',
+                      hintText: 'Contoh: Penambahan atau rotasi tim admin...',
                       filled: true,
                       fillColor: const Color(0xFFF8FAFD),
                       border: OutlineInputBorder(
@@ -404,8 +422,10 @@ class _RequestAdminEmailSheetState extends State<RequestAdminEmailSheet> {
                             )
                           : const Icon(Icons.send_rounded, size: 18),
                       label: Text(
-                        _isSending ? 'Mengirimkan...' : 'Kirim Pengajuan Email ke Pihak Go Ticket',
+                        _isSending ? 'Mengirimkan...' : 'Kirim Pengajuan ke Go Ticket',
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF007A87),

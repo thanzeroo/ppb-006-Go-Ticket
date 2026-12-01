@@ -206,9 +206,8 @@ class HotelModel {
   /// Mengecek apakah hotel bisa dipesan (status active)
   bool get isBookable => status == HotelStatus.active;
 
-  /// Mendapatkan gambar utama atau placeholder
-  String get displayImage =>
-      mainImageUrl ?? AppConstants.placeholderHotelImage;
+  /// Mendapatkan gambar utama (string kosong jika belum ada, ditangani widget placeholder)
+  String get displayImage => mainImageUrl ?? '';
 
   int get pricePerNight {
     final price = startingPrice;
@@ -256,7 +255,7 @@ class HotelModel {
 
   static String resolvePhotoUrl(String? nameOrUrl) {
     if (nameOrUrl == null || nameOrUrl.trim().isEmpty) {
-      return AppConstants.placeholderHotelImage;
+      return '';
     }
     final trimmed = nameOrUrl.trim();
     if (trimmed.startsWith('http://') ||
@@ -269,7 +268,7 @@ class HotelModel {
           AppConstants.defaultAvatarBucket,
           trimmed,
         ) ??
-        AppConstants.placeholderHotelImage;
+        '';
   }
 
   // ---------------------------------------------------------------------------
@@ -287,12 +286,12 @@ class HotelModel {
       }
     }
 
-    // Resolusi foto dan fasilitas dari relasi fasilitas_properti (Supabase Join)
-    String? resolvedMainImage = json['main_image_url'] ??
-        json['thumbnail_url'] ??
-        json['image'] ??
-        json['foto_utama'];
-    final List<String> resolvedGallery = [];
+    // Resolusi 1 foto utama hotel & fasilitas dari relasi fasilitas_properti
+    String? resolvedMainImage = json['main_image_url']?.toString() ??
+        json['thumbnail_url']?.toString() ??
+        json['image']?.toString() ??
+        json['foto_utama']?.toString();
+    String? fallbackFirstGallery;
     final List<String> resolvedAmenities = [];
 
     if (json['fasilitas_properti'] is List) {
@@ -309,7 +308,7 @@ class HotelModel {
           if (cat == 'foto_utama') {
             resolvedMainImage = resolvePhotoUrl(name);
           } else if (cat == 'foto_galeri') {
-            resolvedGallery.add(resolvePhotoUrl(name));
+            fallbackFirstGallery ??= resolvePhotoUrl(name);
           } else {
             resolvedAmenities.add(name);
           }
@@ -317,31 +316,28 @@ class HotelModel {
       }
     }
 
-    // Fallback gallery dari json jika ada
-    if (json['image_urls'] is List) {
-      for (final u in (json['image_urls'] as List)) {
-        final r = resolvePhotoUrl(u.toString());
-        if (!resolvedGallery.contains(r)) resolvedGallery.add(r);
-      }
-    } else if (json['photo_urls'] is List) {
-      for (final u in (json['photo_urls'] as List)) {
-        final r = resolvePhotoUrl(u.toString());
-        if (!resolvedGallery.contains(r)) resolvedGallery.add(r);
-      }
-    }
-
-    if (resolvedMainImage == null || resolvedMainImage.isEmpty) {
-      if (resolvedGallery.isNotEmpty) {
-        resolvedMainImage = resolvedGallery.first;
-      } else {
+    // Fallback ke foto pertama dari image_urls/photo_urls jika foto utama belum ada
+    if (resolvedMainImage == null || resolvedMainImage.trim().isEmpty) {
+      if (fallbackFirstGallery != null && fallbackFirstGallery.isNotEmpty) {
+        resolvedMainImage = fallbackFirstGallery;
+      } else if (json['image_urls'] is List &&
+          (json['image_urls'] as List).isNotEmpty) {
         resolvedMainImage =
-            'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600';
+            resolvePhotoUrl((json['image_urls'] as List).first.toString());
+      } else if (json['photo_urls'] is List &&
+          (json['photo_urls'] as List).isNotEmpty) {
+        resolvedMainImage =
+            resolvePhotoUrl((json['photo_urls'] as List).first.toString());
+      } else {
+        resolvedMainImage = '';
       }
+    } else {
+      resolvedMainImage = resolvePhotoUrl(resolvedMainImage);
     }
 
-    if (resolvedGallery.isEmpty) {
-      resolvedGallery.add(resolvedMainImage);
-    }
+    // Setiap hotel hanya menggunakan 1 foto utama
+    final List<String> resolvedGallery =
+        resolvedMainImage.isNotEmpty ? [resolvedMainImage] : const [];
 
     // Hitung startingPrice & totalRooms dari tipe_kamar jika di-join
     int? resolvedStartingPrice = (json['starting_price'] as num?)?.toInt() ??

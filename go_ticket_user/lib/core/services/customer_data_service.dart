@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/supabase_config.dart';
+import '../models/hotel_model.dart';
 import 'auth_service.dart';
 import 'supabase_service.dart';
 
@@ -96,24 +97,29 @@ class CustomerDataService {
         if (userIdNum != null) {
           final res = await sb
               .table(SupabaseConfig.tableSavedHotels)
-              ?.select('*, mitra_penginapan(*)')
+              ?.select('*, mitra_penginapan(*, fasilitas_properti(*))')
               .eq('id_user', userIdNum)
               .order('id_saved_hotel', ascending: false);
           if (res != null) {
             final list = (res as List).map((item) {
               final m = Map<String, dynamic>.from(item);
               final hotel = m['mitra_penginapan'] as Map<String, dynamic>?;
-              final priceVal =
-                  (hotel?['deposit_nominal'] as num?)?.toInt() ?? 850000;
+              final hotelModel = hotel != null
+                  ? HotelModel.fromJson(Map<String, dynamic>.from(hotel))
+                  : null;
+              final priceVal = hotelModel?.pricePerNight ??
+                  (hotel?['deposit_nominal'] as num?)?.toInt() ??
+                  850000;
               final folderName = m['nama_folder']?.toString() ?? 'Favorit';
 
               return {
                 'id': m['id_penginapan']?.toString() ?? '',
-                'name': hotel?['nama_properti'] ?? 'Hotel',
-                'location':
-                    '${hotel?['kota_wilayah'] ?? ''} • ${hotel?['alamat_lengkap'] ?? ''}',
-                'city': hotel?['kota_wilayah'] ?? 'Bali',
-                'address': hotel?['alamat_lengkap'] ?? '',
+                'name': hotelModel?.name ?? hotel?['nama_properti'] ?? 'Hotel',
+                'location': hotelModel != null
+                    ? '${hotelModel.city} • ${hotelModel.address}'
+                    : '${hotel?['kota_wilayah'] ?? ''} • ${hotel?['alamat_lengkap'] ?? ''}',
+                'city': hotelModel?.city ?? hotel?['kota_wilayah'] ?? 'Indonesia',
+                'address': hotelModel?.address ?? hotel?['alamat_lengkap'] ?? '',
                 'category': 'Semua',
                 'folders': <String>[
                   folderName,
@@ -123,16 +129,17 @@ class CustomerDataService {
                 'priceValue': priceVal,
                 'price':
                     'Rp ${priceVal.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (match) => '${match[1]}.')}',
-                'rating': '4.8',
-                'reviews': '142',
-                'features': <String>['WiFi Cepat', 'Kolam Renang', 'AC'],
+                'rating': hotelModel != null
+                    ? hotelModel.rating.toStringAsFixed(1)
+                    : '4.8',
+                'reviews': '${hotelModel?.reviewCount ?? 0}',
+                'features': hotelModel?.amenities ?? <String>['WiFi Cepat', 'AC'],
                 'extras': <String>[],
                 'availability': 'Tersedia',
-                'imageUrl':
-                    'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600',
-                'type': 'Resor • ⭐ 5',
-                'badge': 'Bintang 5',
-                'discount': 'Hemat 25%',
+                'imageUrl': hotelModel?.displayImage ?? '',
+                'type': 'Hotel • ⭐ ${hotelModel?.starRating ?? 4}',
+                'badge': 'Bintang ${hotelModel?.starRating ?? 4}',
+                'discount': null,
                 'isFavorite': true,
               };
             }).toList();

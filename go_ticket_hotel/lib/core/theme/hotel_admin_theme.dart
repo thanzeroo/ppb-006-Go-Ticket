@@ -23,12 +23,26 @@ Widget buildNetworkImage(
   double? height,
   BoxFit fit = BoxFit.cover,
   Widget? placeholder,
+  int? cacheWidth,
 }) {
+  final clean = url.trim();
+  if (clean.isEmpty) {
+    return placeholder ??
+        Container(
+          width: width,
+          height: height,
+          color: cDarkActive,
+          child: const Icon(Icons.hotel, color: Colors.white70),
+        );
+  }
+  final resolvedCacheWidth = cacheWidth ??
+      (width != null && width.isFinite ? (width * 2.5).round() : 800);
   return Image.network(
-    url,
+    clean,
     width: width,
     height: height,
     fit: fit,
+    cacheWidth: resolvedCacheWidth,
     loadingBuilder: (context, child, loadingProgress) {
       if (loadingProgress == null) return child;
       return Container(

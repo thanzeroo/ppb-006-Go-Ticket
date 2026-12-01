@@ -99,8 +99,13 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.of(context).viewInsets.bottom + 16,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,11 +113,15 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Filter Saved Hotel',
-                      style: GoogleFonts.inter(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        'Filter Saved Hotel',
+                        style: GoogleFonts.inter(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     TextButton(
@@ -252,7 +261,7 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Simpan hotel favorit Anda dengan menekan ikon hati di Beranda atau Cari untuk melihatnya di sini.',
+                                    'Simpan hotel favorit Anda dengan menekan ikon hati.',
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       fontSize: 13,
@@ -334,50 +343,57 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/logo.png',
-                        height: 28,
-                        errorBuilder: (_, _, _) => Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF00B4D8),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: const Text(
-                                'GO',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 12,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/logo.png',
+                          height: 28,
+                          errorBuilder: (_, _, _) => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF00B4D8),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: const Text(
+                                  'GO',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'GoTicket',
-                              style: GoogleFonts.inter(
-                                color: const Color(0xFF111827),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
+                              const SizedBox(width: 5),
+                              Text(
+                                'GoTicket',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF111827),
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                ),
                               ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Hotel Tersimpan',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: const Color(0xFF111827),
                             ),
-                          ],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Saved Hotels',
-                        style: GoogleFonts.inter(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                          color: const Color(0xFF111827),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   Row(
                     children: [
@@ -534,16 +550,15 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
   }
 
   Widget _buildHotelCard(Map<String, dynamic> hotel) {
-    final imageUrl = hotel['imageUrl']?.toString() ??
-        'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600';
-    final typeName = hotel['type']?.toString() ?? 'Resor';
+    final imageUrl = hotel['imageUrl']?.toString() ?? '';
+    final typeName = hotel['type']?.toString() ?? 'Hotel';
     final locationText = hotel['location']?.toString() ?? '';
     final hotelName = hotel['name']?.toString() ?? 'Penginapan';
     final discount = hotel['discount']?.toString();
     final features = (hotel['features'] as List?)
             ?.map((e) => e.toString())
             .toList() ??
-        <String>['WiFi Cepat', 'Kolam Renang', 'AC'];
+        <String>['WiFi Cepat', 'AC'];
     final extras = (hotel['extras'] as List?)
             ?.map((e) => e.toString())
             .toList() ??
@@ -572,47 +587,69 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(16),
                 ),
-                child: Image.network(
-                  imageUrl,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    height: 180,
-                    color: const Color(0xFFE5E7EB),
-                    child: const Icon(
-                      Icons.hotel,
-                      size: 48,
-                      color: Colors.grey,
-                    ),
-                  ),
-                ),
+                child: imageUrl.trim().isEmpty
+                    ? Container(
+                        height: 180,
+                        width: double.infinity,
+                        color: const Color(0xFFE5E7EB),
+                        child: const Icon(
+                          Icons.hotel,
+                          size: 48,
+                          color: Colors.grey,
+                        ),
+                      )
+                    : Image.network(
+                        imageUrl,
+                        height: 180,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        cacheWidth: 800,
+                        errorBuilder: (_, _, _) => Container(
+                          height: 180,
+                          color: const Color(0xFFE5E7EB),
+                          child: const Icon(
+                            Icons.hotel,
+                            size: 48,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
               ),
               Positioned(
                 bottom: 10,
                 left: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.terrain, color: Colors.white, size: 12),
-                      const SizedBox(width: 4),
-                      Text(
-                        typeName,
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                right: 10,
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.hotel_outlined,
+                            color: Colors.white, size: 12),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            typeName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -704,6 +741,8 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
                 const SizedBox(height: 4),
                 Text(
                   hotelName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -763,30 +802,35 @@ class _SavedHotelScreenState extends State<SavedHotelScreen> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     if (availability != null && availability.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: availability.contains('Tersedia')
-                              ? const Color(0xFFF0FDF4)
-                              : const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          availability,
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
                             color: availability.contains('Tersedia')
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFF3B82F6),
-                            fontWeight: FontWeight.w600,
+                                ? const Color(0xFFF0FDF4)
+                                : const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            availability,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              color: availability.contains('Tersedia')
+                                  ? const Color(0xFF16A34A)
+                                  : const Color(0xFF3B82F6),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       )
                     else
                       const SizedBox.shrink(),
+                    const SizedBox(width: 8),
                     ElevatedButton(
                       onPressed: () => Navigator.pushNamed(
                         context,

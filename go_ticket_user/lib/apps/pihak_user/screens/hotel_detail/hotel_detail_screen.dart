@@ -58,33 +58,15 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     }
   }
 
-  List<String> get _galleryPhotos {
-    final list = <String>[];
-    if (_args.imageUrl.isNotEmpty) list.add(_args.imageUrl);
-    list.addAll(_thumbs);
-    const extras = [
-      'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900',
-      'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900',
-      'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=900',
-      'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=900',
-    ];
-    for (final e in extras) {
-      if (!list.contains(e)) list.add(e);
-    }
-    return list;
-  }
-
-  void _openPhotoGallery(int initialIndex) {
-    final photos = _galleryPhotos;
-    final index = initialIndex.clamp(0, photos.length - 1);
+  void _openPhotoViewer() {
+    if (_args.imageUrl.trim().isEmpty) return;
     Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,
         barrierDismissible: true,
         barrierColor: Colors.black.withValues(alpha: 0.94),
-        pageBuilder: (context, _, _) => _PhotoGalleryScreen(
-          photos: photos,
-          initialIndex: index,
+        pageBuilder: (context, _, _) => _SinglePhotoViewer(
+          photo: _args.imageUrl,
           title: _args.hotelName,
         ),
       ),
@@ -98,7 +80,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
       'location': _args.location,
       'priceValue': _args.roomPrice,
       'imageUrl': _args.imageUrl,
-      'type': 'Resor • ⭐ 5',
+      'type': _args.hotelType,
     };
     final isSaved =
         await CustomerDataService.instance.toggleSavedHotel(hotelMap);
@@ -116,12 +98,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     }
   }
 
-  static const _thumbs = [
-    'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=300',
-    'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=300',
-    'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=300',
-  ];
-
   void _toRooms() => Navigator.pushNamed(
         context,
         CustomerRouter.roomSelection,
@@ -138,44 +114,47 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: GT.bg,
-      appBar: const GTAppBar(title: 'Property Detail'),
+      appBar: const GTAppBar(title: 'Detail Properti'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
         children: [
           _hero(),
-          const SizedBox(height: 10),
-          _thumbRow(),
           const SizedBox(height: 14),
-          Wrap(spacing: 8, runSpacing: 8, children: const [
-            GTChip('RESOR PILIHAN • BINTANG 5',
-                icon: Icons.workspace_premium_rounded,
-                bg: GT.sky),
-            GTChip('Terverifikasi Go Ticket',
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            GTChip(
+              _args.hotelType.isNotEmpty
+                  ? _args.hotelType.toUpperCase()
+                  : 'HOTEL MITRA',
+              icon: Icons.workspace_premium_rounded,
+              bg: GT.sky,
+            ),
+            const GTChip('Terverifikasi Go Ticket',
                 icon: Icons.verified_outlined, bg: Colors.white),
           ]),
           const SizedBox(height: 10),
           Text(
             _args.hotelName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-                fontSize: 26,
+                fontSize: 24,
                 height: 1.15,
                 fontWeight: FontWeight.w800,
                 color: GT.ink),
           ),
           const SizedBox(height: 14),
           _ratingCard(),
-          const SizedBox(height: 22),
-          _sectionTitle('Fasilitas Unggulan'),
+          const SizedBox(height: 20),
+          _sectionTitle('Fasilitas Utama'),
           _facilities(),
-          const SizedBox(height: 22),
-          _sectionTitle('Lokasi Penginapan'),
+          const SizedBox(height: 20),
+          _sectionTitle('Lokasi'),
           _mapCard(),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
-                child: _sectionTitle('Ulasan Tamu Pilihan',
-                    sub: 'Kepuasan asli dari pengalaman menginap'),
+                child: _sectionTitle('Ulasan Tamu'),
               ),
               GestureDetector(
                 onTap: _toReviews,
@@ -217,8 +196,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                             style: TextStyle(
                                 fontWeight: FontWeight.w700, color: GT.ink)),
                         SizedBox(height: 2),
-                        Text(
-                            'Jadilah tamu pertama yang memberikan ulasan setelah check-out.',
+                        Text('Ulasan akan muncul setelah tamu check-out.',
                             style: TextStyle(fontSize: 12, color: GT.muted)),
                       ],
                     ),
@@ -235,10 +213,10 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                 r.authorName.isNotEmpty ? r.authorName : 'Tamu Go Ticket',
                 r.formattedDate.isNotEmpty
                     ? r.formattedDate
-                    : 'Ulasan Terverifikasi',
+                    : 'Tamu Terverifikasi',
                 r.overallRating.round(),
                 '“${r.comment}”',
-                const ['Ulasan Nyata Terverifikasi'],
+                const ['Terverifikasi'],
               ),
             Center(
               child: TextButton(
@@ -250,8 +228,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
             ),
           ],
           const SizedBox(height: 10),
-          _sectionTitle('Kebijakan Menginap',
-              sub: 'Ketentuan penting untuk kenyamanan bersama'),
+          _sectionTitle('Kebijakan Menginap'),
           _policyCard(),
         ],
       ),
@@ -263,33 +240,43 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    const Text('MULAI DARI',
-                        style: TextStyle(
-                            fontSize: 10,
-                            color: GT.muted,
-                            fontWeight: FontWeight.w600)),
-                    const SizedBox(width: 6),
-                    if (_args.originalPrice != null &&
-                        _args.originalPrice! > _args.roomPrice)
-                      GTChip(
-                        'Hemat ${((_args.originalPrice! - _args.roomPrice) *
-                                    100 /
-                                    _args.originalPrice!)
-                                .round()}%',
-                        bg: Color(0xFFFEE2E2),
-                        fg: GT.red,
-                      ),
-                  ]),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text('MULAI DARI',
+                          style: TextStyle(
+                              fontSize: 10,
+                              color: GT.muted,
+                              fontWeight: FontWeight.w600)),
+                      if (_args.originalPrice != null &&
+                          _args.originalPrice! > _args.roomPrice)
+                        GTChip(
+                          'Hemat ${((_args.originalPrice! - _args.roomPrice) *
+                                      100 /
+                                      _args.originalPrice!)
+                                  .round()}%',
+                          bg: const Color(0xFFFEE2E2),
+                          fg: GT.red,
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 2),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(rp(_args.roomPrice),
+                      Flexible(
+                        child: Text(
+                          rp(_args.roomPrice),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 22,
+                              fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: GT.teal)),
+                              color: GT.teal),
+                        ),
+                      ),
                       const Text('/mlm',
                           style: TextStyle(fontSize: 12, color: GT.muted)),
                     ],
@@ -297,10 +284,13 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                 ],
               ),
             ),
-            GTButton(
-              label: 'Pilih Tipe Kamar',
-              trailing: Icons.arrow_forward_rounded,
-              onTap: _toRooms,
+            const SizedBox(width: 10),
+            Flexible(
+              child: GTButton(
+                label: 'Pilih Kamar',
+                trailing: Icons.arrow_forward_rounded,
+                onTap: _toRooms,
+              ),
             ),
           ],
         ),
@@ -312,29 +302,13 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     return Stack(
       children: [
         GestureDetector(
-          onTap: () => _openPhotoGallery(0),
+          onTap: _openPhotoViewer,
           child: GTImage(
             _args.imageUrl,
             height: 230,
             width: double.infinity,
             radius: 24,
-          ),
-        ),
-        Positioned(
-          left: 12,
-          bottom: 12,
-          child: _overlayChip(Icons.circle, 'Resor Tepi Pantai', small: true),
-        ),
-        Positioned(
-          right: 12,
-          bottom: 12,
-          child: GestureDetector(
-            onTap: () => _openPhotoGallery(0),
-            child: _overlayChip(
-              Icons.photo_library_outlined,
-              '+12 Foto',
-              dark: true,
-            ),
+            cacheWidth: 1000,
           ),
         ),
         Positioned(
@@ -357,64 +331,10 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     );
   }
 
-  Widget _overlayChip(IconData icon, String text,
-      {bool dark = false, bool small = false}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: dark ? const Color(0xCC1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon,
-            size: small ? 8 : 15, color: dark ? Colors.white : GT.primary),
-        const SizedBox(width: 6),
-        Text(text,
-            style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: dark ? Colors.white : GT.ink)),
-      ]),
-    );
-  }
-
-  Widget _thumbRow() {
-    return Row(
-      children: [
-        for (var i = 0; i < _thumbs.length; i++) ...[
-          Expanded(
-            child: GestureDetector(
-              onTap: () => _openPhotoGallery(i + 1),
-              child: GTImage(_thumbs[i], height: 62, radius: 12),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-        Expanded(
-          child: GestureDetector(
-            onTap: () => _openPhotoGallery(1),
-            child: Container(
-              height: 62,
-              decoration: BoxDecoration(
-                color: GT.soft,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                '+9 Lagi',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: GT.teal,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _ratingCard() {
+    final reviewSub = _reviews.isEmpty
+        ? 'Belum ada ulasan tamu'
+        : 'Dari ${_reviews.length} ulasan tamu';
     return GTCard(
       margin: EdgeInsets.zero,
       child: Row(
@@ -434,41 +354,28 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
             ]),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Text('Luar Biasa ',
-                      style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: GT.ink)),
+                const Row(children: [
+                  Flexible(
+                    child: Text('Luar Biasa ',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: GT.ink)),
+                  ),
                   Icon(Icons.star_rounded, color: GT.primary, size: 18),
                 ]),
-                Text('Dari 340 ulasan tamu asli',
-                    style: TextStyle(fontSize: 12, color: GT.muted)),
+                Text(reviewSub,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: GT.muted)),
               ],
             ),
-          ),
-          SizedBox(
-            width: 72,
-            height: 28,
-            child: Stack(children: [
-              for (var i = 0; i < 3; i++)
-                Positioned(
-                  left: i * 18.0,
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: i == 2 ? GT.soft : GT.sky,
-                    child: Text(['A', 'M', '+3'][i],
-                        style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: GT.teal)),
-                  ),
-                ),
-            ]),
           ),
         ],
       ),
@@ -507,62 +414,38 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                     child: Icon(i, color: GT.teal, size: 18)),
                 const SizedBox(height: 10),
                 Text(t,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: GT.ink)),
                 Text(s,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: GT.muted)),
               ],
             ),
           ),
         );
     return Column(children: [
-      Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(18)),
-        child: Row(children: const [
-          CircleAvatar(
-              radius: 22,
-              backgroundColor: GT.sky,
-              child: Icon(Icons.pool_rounded, color: GT.teal)),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Infinity Pool Tepi Pantai',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700, color: GT.ink)),
-                Text('Pemandangan sunset eksotis tanpa batas',
-                    style: TextStyle(fontSize: 11, color: GT.muted)),
-              ],
-            ),
-          ),
-          Icon(Icons.wb_sunny_outlined, color: GT.primary),
-        ]),
-      ),
-      const SizedBox(height: 10),
       Row(children: [
-        tile(Icons.restaurant_rounded, 'Restoran & Buffet VIP',
-            'Sarapan kontinental'),
+        tile(Icons.wifi_rounded, 'WiFi Gratis', 'Area properti'),
         const SizedBox(width: 10),
-        tile(Icons.spa_outlined, 'Spa & Wellness', 'Aromaterapi Bali'),
+        tile(Icons.local_parking_rounded, 'Parkir', 'Aman 24 jam'),
       ]),
       const SizedBox(height: 10),
       Row(children: [
-        tile(Icons.wifi_rounded, 'WiFi 100 Mbps', 'Stabil di seluruh area'),
+        tile(Icons.ac_unit_rounded, 'AC', 'Setiap kamar'),
         const SizedBox(width: 10),
-        tile(Icons.support_agent_rounded, 'Resepsionis 24 Jam',
-            'Layanan concierge'),
+        tile(Icons.support_agent_rounded, 'Resepsionis', 'Layanan 24 jam'),
       ]),
     ]);
   }
 
   Widget _mapCard() {
     return Container(
-      height: 130,
+      height: 120,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
@@ -572,34 +455,44 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
       child: Stack(children: [
         const Positioned(
           right: 24,
-          top: 18,
-          child: Icon(Icons.map_outlined, size: 70, color: Colors.white70),
+          top: 16,
+          child: Icon(Icons.map_outlined, size: 68, color: Colors.white70),
         ),
         Positioned(
           left: 12,
+          right: 104,
           bottom: 12,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+            padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
             decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22)),
-            child: Row(children: const [
-              CircleAvatar(
+            child: Row(children: [
+              const CircleAvatar(
                   radius: 14,
                   backgroundColor: GT.sky,
                   child: Icon(Icons.location_on, size: 16, color: GT.teal)),
-              SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Seminyak, Bali',
-                      style: TextStyle(
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _args.location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: GT.ink)),
-                  Text('300m dari Pantai Kayu Aya',
-                      style: TextStyle(fontSize: 10, color: GT.muted)),
-                ],
+                          color: GT.ink),
+                    ),
+                    const Text('Lokasi properti',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10, color: GT.muted)),
+                  ],
+                ),
               ),
             ]),
           ),
@@ -732,57 +625,40 @@ class _TimeBox extends StatelessWidget {
       children: [
         Icon(icon, color: GT.teal, size: 18),
         const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: GT.muted)),
-            Text(time,
-                style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: GT.ink)),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: GT.muted)),
+              Text(time,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: GT.ink)),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-class _PhotoGalleryScreen extends StatefulWidget {
-  final List<String> photos;
-  final int initialIndex;
+class _SinglePhotoViewer extends StatelessWidget {
+  final String photo;
   final String title;
 
-  const _PhotoGalleryScreen({
-    required this.photos,
-    required this.initialIndex,
+  const _SinglePhotoViewer({
+    required this.photo,
     required this.title,
   });
-
-  @override
-  State<_PhotoGalleryScreen> createState() => _PhotoGalleryScreenState();
-}
-
-class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
-  late PageController _pageController;
-  late int _currentIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = widget.initialIndex;
-    _pageController = PageController(initialPage: widget.initialIndex);
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
 
   bool _isLocalFile(String path) {
     if (path.startsWith('http://') || path.startsWith('https://')) return false;
@@ -791,22 +667,25 @@ class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
         RegExp(r'^[a-zA-Z]:[\\/]').hasMatch(path);
   }
 
-  Widget _buildPhotoView(String photo) {
-    if (_isLocalFile(photo)) {
-      final cleanPath = photo.replaceFirst('file://', '');
-      final file = File(cleanPath);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) => const Center(
-            child: Icon(Icons.broken_image, color: Colors.white54, size: 48),
-          ),
-        );
-      }
+  Widget _buildPhotoView() {
+    final clean = photo.trim();
+    if (clean.isEmpty) {
+      return const Center(
+        child: Icon(Icons.hotel_rounded, color: Colors.white54, size: 64),
+      );
+    }
+    if (_isLocalFile(clean)) {
+      final cleanPath = clean.replaceFirst('file://', '');
+      return Image.file(
+        File(cleanPath),
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => const Center(
+          child: Icon(Icons.broken_image, color: Colors.white54, size: 48),
+        ),
+      );
     }
     return Image.network(
-      photo,
+      clean,
       fit: BoxFit.contain,
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
@@ -815,32 +694,7 @@ class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
         );
       },
       errorBuilder: (context, error, stackTrace) => const Center(
-        child: Icon(
-          Icons.broken_image,
-          color: Colors.white54,
-          size: 48,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildThumbView(String photo) {
-    if (_isLocalFile(photo)) {
-      final cleanPath = photo.replaceFirst('file://', '');
-      final file = File(cleanPath);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey[800]),
-        );
-      }
-    }
-    return Image.network(
-      photo,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => Container(
-        color: Colors.grey[800],
+        child: Icon(Icons.broken_image, color: Colors.white54, size: 48),
       ),
     );
   }
@@ -852,7 +706,6 @@ class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
@@ -867,27 +720,15 @@ class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          '${_currentIndex + 1} dari ${widget.photos.length} Foto',
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   IconButton(
@@ -901,56 +742,11 @@ class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
                 ],
               ),
             ),
-            // Photo View with InteractiveViewer
             Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: widget.photos.length,
-                onPageChanged: (idx) => setState(() => _currentIndex = idx),
-                itemBuilder: (context, index) {
-                  return InteractiveViewer(
-                    minScale: 0.8,
-                    maxScale: 3.5,
-                    child: Center(
-                      child: _buildPhotoView(widget.photos[index]),
-                    ),
-                  );
-                },
-              ),
-            ),
-            // Bottom Thumbnail Strip
-            Container(
-              height: 70,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: widget.photos.length,
-                itemBuilder: (context, idx) {
-                  final isSelected = idx == _currentIndex;
-                  return GestureDetector(
-                    onTap: () {
-                      _pageController.animateToPage(
-                        idx,
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeInOut,
-                      );
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      width: 54,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: isSelected ? GT.teal : Colors.transparent,
-                          width: 2.5,
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: _buildThumbView(widget.photos[idx]),
-                    ),
-                  );
-                },
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 3.5,
+                child: Center(child: _buildPhotoView()),
               ),
             ),
           ],

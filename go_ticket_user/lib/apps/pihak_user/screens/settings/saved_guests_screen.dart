@@ -430,23 +430,30 @@ class _SavedGuestsScreenState extends State<SavedGuestsScreen> {
                   Icon(g.isMain ? Icons.verified_user : Icons.people_outline,
                       size: 13, color: GT.teal),
                   const SizedBox(width: 4),
-                  Text(g.relation,
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: GT.teal)),
+                  Expanded(
+                    child: Text(g.relation,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: GT.teal)),
+                  ),
                 ]),
               ],
             ),
           ),
-          GTChip(
-              g.isMain
-                  ? 'TAMU UTAMA'
-                  : g.isChild
-                      ? 'ANAK'
-                      : 'DEWASA',
-              bg: g.isMain ? GT.sky : GT.soft,
-              fg: g.isMain ? GT.teal : GT.muted),
+          const SizedBox(width: 6),
+          Flexible(
+            child: GTChip(
+                g.isMain
+                    ? 'TAMU UTAMA'
+                    : g.isChild
+                        ? 'ANAK'
+                        : 'DEWASA',
+                bg: g.isMain ? GT.sky : GT.soft,
+                fg: g.isMain ? GT.teal : GT.muted),
+          ),
         ]),
         const SizedBox(height: 12),
         Container(
@@ -475,11 +482,15 @@ class _SavedGuestsScreenState extends State<SavedGuestsScreen> {
               child: Row(children: [
                 Icon(Icons.check_circle, size: 16, color: GT.teal),
                 SizedBox(width: 4),
-                Text('Default Reservasi',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: GT.teal)),
+                Flexible(
+                  child: Text('Default Reservasi',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: GT.teal)),
+                ),
               ]),
             )
           else if (g.isChild)

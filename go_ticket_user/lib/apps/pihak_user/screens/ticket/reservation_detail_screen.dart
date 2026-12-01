@@ -179,37 +179,54 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: statusBg,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(width: 6, height: 6, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
-                                const SizedBox(width: 6),
-                                Text(
-                                  statusText,
-                                  style: TextStyle(color: statusColor, fontWeight: FontWeight.w700, fontSize: 12),
-                                ),
-                              ],
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: statusBg,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(width: 6, height: 6, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      statusText,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(color: statusColor, fontWeight: FontWeight.w700, fontSize: 12),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          InkWell(
-                            onTap: () {
-                              Clipboard.setData(ClipboardData(text: _bookingCode));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Kode booking disalin'), duration: Duration(seconds: 1)),
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                Text(_bookingCode, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF64748B))),
-                                const SizedBox(width: 4),
-                                const Icon(Icons.copy_rounded, size: 14, color: Color(0xFF94A3B8)),
-                              ],
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: InkWell(
+                              onTap: () {
+                                Clipboard.setData(ClipboardData(text: _bookingCode));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Kode booking disalin'), duration: Duration(seconds: 1)),
+                                );
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      _bookingCode,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF64748B)),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.copy_rounded, size: 14, color: Color(0xFF94A3B8)),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -268,8 +285,8 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 _isWithinRejectTolerance
-                                    ? 'Pihak hotel menetapkan batas toleransi reject/pembatalan maksimal 1 hari setelah pembelian e-tiket. Anda masih dapat membatalkan tiket ini.'
-                                    : 'Batas toleransi pembatalan 1 hari telah berakhir. E-tiket tidak dapat di-reject dan akan hangus jika Anda tidak tepat waktu melakukan check-in di penginapan.',
+                                    ? 'Batas pembatalan 24 jam setelah pemesanan.'
+                                    : 'Batas waktu pembatalan (24 jam) telah berakhir.',
                                 style: const TextStyle(fontSize: 12, color: Color(0xFF475569), height: 1.4),
                               ),
                             ],
@@ -346,10 +363,20 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Total Pembayaran', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                          Text(
-                            CurrencyFormatter.toRupiah(_totalAmount),
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFF0096C7)),
+                          const Expanded(
+                            child: Text('Total Pembayaran',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              CurrencyFormatter.toRupiah(_totalAmount),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFF0096C7)),
+                            ),
                           ),
                         ],
                       ),
@@ -392,8 +419,10 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
                         icon: const Icon(Icons.cancel_outlined, size: 18),
                         label: Text(
                           _canReject
-                              ? 'Reject / Batalkan Pesanan (Sisa $_hoursRemaining Jam)'
-                              : 'Batas Waktu Reject Berakhir (Tiket Hangus Jika Tidak Hadir)',
+                              ? 'Batalkan Pesanan (Sisa $_hoursRemaining Jam)'
+                              : 'Batas Waktu Pembatalan Berakhir',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
@@ -459,8 +488,13 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-          Flexible(
+          Expanded(
+            flex: 2,
+            child: Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
             child: Text(
               value,
               textAlign: TextAlign.end,

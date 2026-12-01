@@ -140,11 +140,15 @@ class _HotelReviewsScreenState extends State<HotelReviewsScreen> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(avgStr,
-                              style: const TextStyle(
-                                  fontSize: 40,
-                                  fontWeight: FontWeight.w800,
-                                  color: GT.ink)),
+                          Flexible(
+                            child: Text(avgStr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 38,
+                                    fontWeight: FontWeight.w800,
+                                    color: GT.ink)),
+                          ),
                           const Text(' / 5.0',
                               style: TextStyle(
                                   fontSize: 16, color: GT.muted)),
@@ -172,21 +176,22 @@ class _HotelReviewsScreenState extends State<HotelReviewsScreen> {
                     ],
                   ),
                 ),
-                if (count > 0)
+                if (count > 0) ...[
+                  const SizedBox(width: 8),
                   Container(
-                    width: 130,
-                    padding: const EdgeInsets.all(12),
+                    width: 112,
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                         color: GT.soft,
                         borderRadius: BorderRadius.circular(16)),
                     child: const Column(children: [
                       CircleAvatar(
-                          radius: 16,
+                          radius: 15,
                           backgroundColor: GT.sky,
                           child: Icon(Icons.verified_rounded,
-                              size: 18, color: GT.teal)),
+                              size: 16, color: GT.teal)),
                       SizedBox(height: 6),
-                      Text('Ulasan dari tamu yang sudah menginap',
+                      Text('Ulasan Terverifikasi',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 10,
@@ -194,6 +199,7 @@ class _HotelReviewsScreenState extends State<HotelReviewsScreen> {
                               color: GT.teal)),
                     ]),
                   ),
+                ],
               ]),
               if (count > 0) ...[
                 const SizedBox(height: 14),
@@ -281,7 +287,7 @@ class _HotelReviewsScreenState extends State<HotelReviewsScreen> {
                           fontWeight: FontWeight.w800,
                           color: GT.ink)),
                   const SizedBox(height: 4),
-                  GTChip('Tamu Terverifikasi (Booking via Go Ticket)',
+                  const GTChip('Tamu Terverifikasi',
                       icon: Icons.verified_outlined, bg: GT.sky),
                 ],
               ),

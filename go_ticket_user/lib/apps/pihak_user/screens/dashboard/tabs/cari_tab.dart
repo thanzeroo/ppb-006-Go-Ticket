@@ -37,6 +37,7 @@ class _CariTabState extends State<CariTab> {
   _CariFilters _filters = const _CariFilters();
 
   List<Map<String, dynamic>> _hotels = [];
+  List<Map<String, dynamic>> _cachedVisibleHotels = [];
   final Set<String> _savedHotelIds = {};
   bool _isLoading = false;
   String _sort = 'Terpopuler';
@@ -83,7 +84,7 @@ class _CariTabState extends State<CariTab> {
     super.dispose();
   }
 
-  List<Map<String, dynamic>> get _visibleHotels {
+  void _recomputeVisibleHotels() {
     final query = _searchQuery.trim().toLowerCase();
     final hotels = _hotels.where((hotel) {
       final searchableText = [
@@ -123,12 +124,6 @@ class _CariTabState extends State<CariTab> {
             CurrencyFormatter.parseToInt(a['discountedPrice'] as String),
           ),
         );
-      case 'Rating Tertinggi':
-        hotels.sort(
-          (a, b) => (double.tryParse(b['rating'] as String) ?? 0).compareTo(
-            double.tryParse(a['rating'] as String) ?? 0,
-          ),
-        );
       default:
         hotels.sort(
           (a, b) => (double.tryParse(b['rating'] as String) ?? 0).compareTo(
@@ -136,7 +131,7 @@ class _CariTabState extends State<CariTab> {
           ),
         );
     }
-    return hotels;
+    _cachedVisibleHotels = hotels;
   }
 
   Future<void> _fetchHotels() async {
@@ -191,6 +186,7 @@ class _CariTabState extends State<CariTab> {
             };
           }).toList();
           _isLoading = false;
+          _recomputeVisibleHotels();
         });
       }
     } catch (_) {
@@ -198,6 +194,7 @@ class _CariTabState extends State<CariTab> {
         setState(() {
           _hotels = [];
           _isLoading = false;
+          _recomputeVisibleHotels();
         });
       }
     }
@@ -230,7 +227,10 @@ class _CariTabState extends State<CariTab> {
       ),
     );
     if (v != null) {
-      setState(() => _sort = v);
+      setState(() {
+        _sort = v;
+        _recomputeVisibleHotels();
+      });
     }
   }
 
@@ -247,8 +247,9 @@ class _CariTabState extends State<CariTab> {
       ),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+                20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,11 +257,15 @@ class _CariTabState extends State<CariTab> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Filter Penginapan',
-                      style: GoogleFonts.inter(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        'Filter Penginapan',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     TextButton(
@@ -277,7 +282,6 @@ class _CariTabState extends State<CariTab> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Promo'),
-                  subtitle: const Text('Tampilkan penginapan berdiskon'),
                   value: promotionsOnly,
                   activeThumbColor: const Color(0xFF00B4D8),
                   onChanged: (value) =>
@@ -286,7 +290,6 @@ class _CariTabState extends State<CariTab> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Rating 4 ke atas'),
-                  subtitle: const Text('Skor ulasan minimal 4.0 ⭐'),
                   value: rating4Plus,
                   activeThumbColor: const Color(0xFF00B4D8),
                   onChanged: (value) =>
@@ -295,7 +298,6 @@ class _CariTabState extends State<CariTab> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Rating 4.5 ke atas'),
-                  subtitle: const Text('Skor ulasan istimewa minimal 4.5 ⭐'),
                   value: rating45Plus,
                   activeThumbColor: const Color(0xFF00B4D8),
                   onChanged: (value) =>
@@ -337,13 +339,14 @@ class _CariTabState extends State<CariTab> {
       setState(() {
         _filters = result;
         _currentPage = 1;
+        _recomputeVisibleHotels();
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final visibleHotels = _visibleHotels;
+    final visibleHotels = _cachedVisibleHotels;
     final total = visibleHotels.length;
     final maxPage = (total / 5).ceil();
     final safePage = _currentPage.clamp(1, maxPage > 0 ? maxPage : 1);
@@ -372,7 +375,7 @@ class _CariTabState extends State<CariTab> {
                                     child: Padding(
                                       padding: const EdgeInsets.all(24),
                                       child: Text(
-                                        'Penginapan tidak ditemukan. Ubah kata pencarian atau filter.',
+                                        'Penginapan tidak ditemukan.',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: const Color(0xFF6B7280),
@@ -498,9 +501,10 @@ class _CariTabState extends State<CariTab> {
                         onChanged: (value) => setState(() {
                           _searchQuery = value;
                           _currentPage = 1;
+                          _recomputeVisibleHotels();
                         }),
                         decoration: InputDecoration(
-                          hintText: 'Cari nama hotel, kota, atau fasilitas...',
+                          hintText: 'Cari hotel atau kota...',
                           hintStyle: GoogleFonts.inter(
                               color: const Color(0xFF374151),
                               fontSize: 13,
@@ -518,6 +522,7 @@ class _CariTabState extends State<CariTab> {
                                     setState(() {
                                       _searchQuery = '';
                                       _currentPage = 1;
+                                      _recomputeVisibleHotels();
                                     });
                                   },
                                   icon: const Icon(Icons.close, size: 18),
@@ -569,18 +574,27 @@ class _CariTabState extends State<CariTab> {
               ClipRRect(
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(16)),
-                child: Image.network(
-                  hotel['imageUrl'] as String,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    height: 180,
-                    color: const Color(0xFFE5E7EB),
-                    child:
-                        const Icon(Icons.hotel, size: 48, color: Colors.grey),
-                  ),
-                ),
+                child: (hotel['imageUrl'] as String).trim().isEmpty
+                    ? Container(
+                        height: 180,
+                        width: double.infinity,
+                        color: const Color(0xFFE5E7EB),
+                        child: const Icon(Icons.hotel,
+                            size: 48, color: Colors.grey),
+                      )
+                    : Image.network(
+                        hotel['imageUrl'] as String,
+                        height: 180,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        cacheWidth: 800,
+                        errorBuilder: (_, _, _) => Container(
+                          height: 180,
+                          color: const Color(0xFFE5E7EB),
+                          child: const Icon(Icons.hotel,
+                              size: 48, color: Colors.grey),
+                        ),
+                      ),
               ),
               if (hotel['tag'] != null)
                 Positioned(
@@ -668,24 +682,32 @@ class _CariTabState extends State<CariTab> {
                       ),
                     ),
                     Text(
-                      '  (${hotel['reviews']})',
+                      ' (${hotel['reviews']})',
                       style: GoogleFonts.inter(
                           fontSize: 12, color: const Color(0xFF6B7280)),
                     ),
-                    const Spacer(),
-                    if (hotel['distance'] != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          hotel['distance'] as String,
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            color: const Color(0xFF6B7280),
+                    const SizedBox(width: 8),
+                    if (hotel['distance'] != null &&
+                        (hotel['distance'] as String).trim().isNotEmpty)
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3F4F6),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              hotel['distance'] as String,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                color: const Color(0xFF6B7280),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -715,6 +737,8 @@ class _CariTabState extends State<CariTab> {
                   ),
                 Text(
                   hotel['name'] as String,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -727,10 +751,14 @@ class _CariTabState extends State<CariTab> {
                     const Icon(Icons.location_on,
                         color: Color(0xFF9CA3AF), size: 13),
                     const SizedBox(width: 3),
-                    Text(
-                      hotel['location'] as String,
-                      style: GoogleFonts.inter(
-                          fontSize: 12, color: const Color(0xFF6B7280)),
+                    Expanded(
+                      child: Text(
+                        hotel['location'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                            fontSize: 12, color: const Color(0xFF6B7280)),
+                      ),
                     ),
                   ],
                 ),
@@ -759,7 +787,9 @@ class _CariTabState extends State<CariTab> {
                 ),
                 if (hotel['extras'] != null) ...[
                   const SizedBox(height: 3),
-                  Row(
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
                     children: (hotel['extras'] as List<String>)
                         .map(
                           (e) => Row(
@@ -785,45 +815,50 @@ class _CariTabState extends State<CariTab> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (hotel['originalPrice'] != null)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (hotel['originalPrice'] != null)
+                            Text(
+                              hotel['originalPrice'] as String,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: const Color(0xFF9CA3AF),
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
                           Text(
-                            hotel['originalPrice'] as String,
+                            hotel['discountedPrice'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: const Color(0xFF9CA3AF),
-                              decoration: TextDecoration.lineThrough,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF111827),
                             ),
                           ),
-                        Text(
-                          hotel['discountedPrice'] as String,
-                          style: GoogleFonts.inter(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF111827),
-                          ),
-                        ),
-                        Text(
-                          hotel['originalPrice'] != null
-                              ? '/malam'
-                              : 'Harga mulai dari',
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            color: const Color(0xFF6B7280),
-                          ),
-                        ),
-                        if (hotel['isFree'] as bool)
                           Text(
-                            '⊘ Bebas Biaya Layanan',
+                            hotel['originalPrice'] != null
+                                ? '/malam'
+                                : 'Mulai dari',
                             style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: const Color(0xFF16A34A),
+                              color: const Color(0xFF6B7280),
                             ),
                           ),
-                      ],
+                          if (hotel['isFree'] as bool)
+                            Text(
+                              'Bebas Biaya Layanan',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                color: const Color(0xFF16A34A),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     ElevatedButton(
                       onPressed: () => Navigator.pushNamed(
                         context,
@@ -881,16 +916,21 @@ class _CariTabState extends State<CariTab> {
           InkWell(
             onTap: _showSort,
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.swap_vert,
                     color: Color(0xFF00B4D8), size: 18),
                 const SizedBox(width: 6),
-                Text(
-                  _sort,
-                  style: GoogleFonts.inter(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                Flexible(
+                  child: Text(
+                    _sort,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],

@@ -29,6 +29,8 @@ class _DashboardTabState extends State<DashboardTab> {
 
   Map<String, dynamic> _stats = {};
   List<HotelModel> _hotels = [];
+  double _cachedFilteredRevenue = 0;
+  List<int> _cachedWeeklyCounts = const [0, 0, 0, 0, 0, 0, 0];
 
   @override
   void initState() {
@@ -44,6 +46,7 @@ class _DashboardTabState extends State<DashboardTab> {
         setState(() {
           _stats = s;
           _hotels = h;
+          _recomputeMetrics();
         });
       }
     } catch (_) {
@@ -51,73 +54,65 @@ class _DashboardTabState extends State<DashboardTab> {
         setState(() {
           _stats = {};
           _hotels = [];
+          _recomputeMetrics();
         });
       }
     }
+  }
+
+  void _recomputeMetrics() {
+    final now = DateTime.now();
+    final raw = _rawBookings;
+    final filtered = <Map<String, dynamic>>[];
+    double rev = 0;
+    final counts = List.filled(7, 0);
+
+    for (final b in raw) {
+      final dateStr = (b['tgl_booking'] ?? b['created_at'])?.toString();
+      final d = (dateStr != null && dateStr.isNotEmpty) ? DateTime.tryParse(dateStr) : null;
+
+      bool match = true;
+      if (d != null) {
+        if (_selectedPeriodIndex == 0) {
+          match = d.year == now.year && d.month == now.month && d.day == now.day;
+        } else if (_selectedPeriodIndex == 1) {
+          final diff = now.difference(d).inDays;
+          match = diff <= 7 && diff >= 0;
+        } else if (_selectedPeriodIndex == 2) {
+          match = d.year == now.year && d.month == now.month;
+        } else if (_selectedPeriodIndex == 3) {
+          match = d.year == _selectedYear;
+        } else if (_selectedPeriodIndex == 4 && _customDateRange != null) {
+          match = d.isAfter(_customDateRange!.start.subtract(const Duration(seconds: 1))) &&
+              d.isBefore(_customDateRange!.end.add(const Duration(days: 1)));
+        }
+
+        final diffDays = now.difference(d).inDays;
+        if (diffDays >= 0 && diffDays < 7) {
+          counts[6 - diffDays]++;
+        }
+      }
+
+      if (match) {
+        filtered.add(b);
+        if (b['status_booking'] == 'confirmed' || b['status_booking'] == 'completed') {
+          rev += (b['total_harga'] as num?)?.toDouble() ?? 0;
+        }
+      }
+    }
+
+    _cachedFilteredRevenue = rev;
+    _cachedWeeklyCounts = counts;
   }
 
   List<Map<String, dynamic>> get _rawBookings {
     return (_stats['bookingsList'] as List<Map<String, dynamic>>?) ?? [];
   }
 
-  /// Memfilter booking sesuai filter yang dipilih
-  List<Map<String, dynamic>> get _filteredBookings {
-    final now = DateTime.now();
-    return _rawBookings.where((b) {
-      final dateStr = (b['tgl_booking'] ?? b['created_at'])?.toString();
-      if (dateStr == null || dateStr.isEmpty) return true;
-      final d = DateTime.tryParse(dateStr);
-      if (d == null) return true;
-
-      if (_selectedPeriodIndex == 0) {
-        // Hari Ini
-        return d.year == now.year && d.month == now.month && d.day == now.day;
-      } else if (_selectedPeriodIndex == 1) {
-        // Minggu Ini (7 hari terakhir)
-        return now.difference(d).inDays <= 7 && now.difference(d).inDays >= 0;
-      } else if (_selectedPeriodIndex == 2) {
-        // Bulan Ini
-        return d.year == now.year && d.month == now.month;
-      } else if (_selectedPeriodIndex == 3) {
-        // Tahun Ini (Per Tahun)
-        return d.year == _selectedYear;
-      } else if (_selectedPeriodIndex == 4 && _customDateRange != null) {
-        // Custom Range
-        return d.isAfter(_customDateRange!.start.subtract(const Duration(seconds: 1))) &&
-            d.isBefore(_customDateRange!.end.add(const Duration(days: 1)));
-      }
-      return true;
-    }).toList();
-  }
-
-  double get _filteredRevenue {
-    double rev = 0;
-    for (final b in _filteredBookings) {
-      if (b['status_booking'] == 'confirmed' || b['status_booking'] == 'completed') {
-        rev += (b['total_harga'] as num?)?.toDouble() ?? 0;
-      }
-    }
-    return rev;
-  }
+  double get _filteredRevenue => _cachedFilteredRevenue;
 
   /// Data 7 bar hari untuk Tren Booking (nyata dari database jika ada)
-  List<int> get _weeklyBookingCounts {
-    final now = DateTime.now();
-    final counts = List.filled(7, 0);
-    for (final b in _rawBookings) {
-      final dateStr = (b['tgl_booking'] ?? b['created_at'])?.toString();
-      if (dateStr == null || dateStr.isEmpty) continue;
-      final d = DateTime.tryParse(dateStr);
-      if (d == null) continue;
-      final diff = now.difference(d).inDays;
-      if (diff >= 0 && diff < 7) {
-        // 0 = 6 hari lalu, 6 = hari ini
-        final index = 6 - diff;
-        counts[index]++;
-      }
-    }
-    return counts;
-  }
+  List<int> get _weeklyBookingCounts => _cachedWeeklyCounts;
 
   Future<void> _pickCustomDateRange() async {
     final picked = await showDateRangePicker(
@@ -146,6 +141,7 @@ class _DashboardTabState extends State<DashboardTab> {
       setState(() {
         _customDateRange = picked;
         _selectedPeriodIndex = 4;
+        _recomputeMetrics();
       });
     }
   }
@@ -183,15 +179,19 @@ class _DashboardTabState extends State<DashboardTab> {
       setState(() {
         _selectedYear = chosen;
         _selectedPeriodIndex = 3;
+        _recomputeMetrics();
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      children: [
+    return RefreshIndicator(
+      onRefresh: _loadDashboardData,
+      color: const Color(0xFF007A94),
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        children: [
         // 1. Title & Subtitle
         const Text(
           'HQ Command Center',
@@ -224,6 +224,7 @@ class _DashboardTabState extends State<DashboardTab> {
         _buildBookingTrendCard(),
         const SizedBox(height: 24),
       ],
+      ),
     );
   }
 
@@ -255,7 +256,10 @@ class _DashboardTabState extends State<DashboardTab> {
             return Padding(
               padding: const EdgeInsets.only(right: 8),
               child: InkWell(
-                onTap: () => setState(() => _selectedPeriodIndex = index),
+                onTap: () => setState(() {
+                  _selectedPeriodIndex = index;
+                  _recomputeMetrics();
+                }),
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -488,14 +492,19 @@ class _DashboardTabState extends State<DashboardTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF64748B),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                  ),
                 ),
               ),
+              const SizedBox(width: 4),
               Container(
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
@@ -511,13 +520,19 @@ class _DashboardTabState extends State<DashboardTab> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF0F172A),
-                  letterSpacing: -0.2,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF0F172A),
+                      letterSpacing: -0.2,
+                    ),
+                  ),
                 ),
               ),
               if (unit != null) ...[
@@ -540,21 +555,25 @@ class _DashboardTabState extends State<DashboardTab> {
             Row(
               children: [
                 if (badgeText != null) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeBg ?? const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        color: badgeFg ?? const Color(0xFF0F172A),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: badgeBg ?? const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        badgeText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          color: badgeFg ?? const Color(0xFF0F172A),
+                        ),
                       ),
                     ),
                   ),
@@ -701,33 +720,44 @@ class _DashboardTabState extends State<DashboardTab> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF0096B4),
-                        shape: BoxShape.circle,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF0096B4),
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Volume Harian Tertinggi',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF475569),
+                      const SizedBox(width: 8),
+                      const Flexible(
+                        child: Text(
+                          'Volume Harian Tertinggi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF475569),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                Text(
-                  '$maxCount Tiket (${labels[maxIdx]})',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    '$maxCount Tiket (${labels[maxIdx]})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF0F172A),
+                    ),
                   ),
                 ),
               ],
@@ -882,5 +912,12 @@ class _BookingTrendPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _BookingTrendPainter oldDelegate) {
+    if (oldDelegate.peakIndex != peakIndex) return true;
+    if (oldDelegate.counts.length != counts.length) return true;
+    for (int i = 0; i < counts.length; i++) {
+      if (oldDelegate.counts[i] != counts[i]) return true;
+    }
+    return false;
+  }
 }

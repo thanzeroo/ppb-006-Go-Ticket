@@ -294,7 +294,7 @@ class _InteractiveCalendarScreenState
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
-        childAspectRatio: 1,
+        childAspectRatio: 0.9,
       ),
       itemCount: startWeekday + daysInMonth,
       itemBuilder: (context, index) {
@@ -357,14 +357,14 @@ class _InteractiveCalendarScreenState
   }
 
   Widget _buildLegend() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 14,
+      runSpacing: 6,
       children: [
         _buildLegendItem(AppColors.primary, 'Check-in/out'),
-        const SizedBox(width: 16),
         _buildLegendItem(
             AppColors.primary.withValues(alpha: 0.2), 'Rentang menginap'),
-        const SizedBox(width: 16),
         _buildLegendItem(AppColors.grey300, 'Tidak tersedia'),
       ],
     );

@@ -262,7 +262,15 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-          Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+              textAlign: TextAlign.right,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );
@@ -307,12 +315,16 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
         .toList();
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.92,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.92,
+      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       decoration: const BoxDecoration(
         color: Color(0xFF0F172A),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           // Header Bar
           Padding(
@@ -320,36 +332,44 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF00D1FF).withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(8),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00D1FF).withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.qr_code_scanner_rounded,
+                            color: Color(0xFF00D1FF), size: 20),
                       ),
-                      child: const Icon(Icons.qr_code_scanner_rounded,
-                          color: Color(0xFF00D1FF), size: 20),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          'Pemindai Barcode / QR E-Tiket',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pemindai E-Tiket QR',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Verifikasi check-in tamu',
+                              style: TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                        Text(
-                          'Kamera siap memverifikasi check-in tamu',
-                          style: TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: Colors.white70),
@@ -502,8 +522,10 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
                           onPressed: _openDeviceCamera,
                           icon: const Icon(Icons.photo_camera_rounded, size: 18),
                           label: const Text(
-                            'Buka Kamera HP',
+                            'Buka Kamera',
                             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF00C2FF),
@@ -521,12 +543,14 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
                           onPressed: _openGallery,
                           icon: const Icon(Icons.image_outlined, size: 18, color: Colors.white70),
                           label: const Text(
-                            'Pilih dari File/Galeri',
+                            'Pilih Galeri',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Color(0xFF475569)),
@@ -639,12 +663,16 @@ class _FoBarcodeScannerModalState extends State<FoBarcodeScannerModal>
                       children: [
                         const Icon(Icons.flash_auto_rounded, size: 14, color: Color(0xFF00D1FF)),
                         const SizedBox(width: 6),
-                        Text(
-                          'Tiket Tamu Siap Check-In (${pendingBookings.length})',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF94A3B8),
+                        Expanded(
+                          child: Text(
+                            'Tiket Siap Check-In (${pendingBookings.length})',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF94A3B8),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],

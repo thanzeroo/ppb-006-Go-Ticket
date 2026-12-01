@@ -181,9 +181,8 @@ class RoomModel {
   /// Mengecek apakah kamar tersedia untuk dipesan
   bool get isAvailable => status == RoomStatus.available;
 
-  /// Mendapatkan gambar utama atau placeholder
-  String get displayImage =>
-      mainImageUrl ?? 'https://via.placeholder.com/400x300?text=Room+$roomNumber';
+  /// Mendapatkan gambar utama atau string kosong (ditangani placeholder UI)
+  String get displayImage => mainImageUrl ?? '';
 
   List<String> get photoUrls => imageUrls;
   List<String> get amenities => facilities;
@@ -249,18 +248,18 @@ class RoomModel {
               ?.map((e) => e.toString())
               .toList() ??
           const ['WiFi', 'AC', 'TV', 'Shower Air Hangat'],
-      mainImageUrl: json['main_image_url'] ??
-          json['image'] ??
-          'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600',
+      mainImageUrl: json['main_image_url']?.toString() ?? json['image']?.toString(),
       imageUrls: (json['image_urls'] as List<dynamic>?)
               ?.map((e) => e.toString())
+              .where((e) => e.trim().isNotEmpty)
+              .take(1)
               .toList() ??
           (json['photo_urls'] as List<dynamic>?)
               ?.map((e) => e.toString())
+              .where((e) => e.trim().isNotEmpty)
+              .take(1)
               .toList() ??
-          const [
-            'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800'
-          ],
+          const [],
       status: parseStatus(json['status_kamar'] ?? json['status']),
       floorNumber: json['floor_number'] ?? json['lantai'],
       freeCancellation: json['free_cancellation'] ?? true,

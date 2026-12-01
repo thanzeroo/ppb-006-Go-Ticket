@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:go_ticket_user/core/models/booking_args.dart';
@@ -117,7 +118,10 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
     setState(() => _paying = true);
     _timer?.cancel();
 
-    const paymentMethodName = 'QRIS';
+    final info = QrisService.getMerchantInfo();
+    final paymentMethodName = info.provider.contains('DANA')
+        ? 'QRIS DANA Bisnis'
+        : 'QRIS ${info.provider}';
     final user = AuthService.instance.currentUser;
     final now = DateTime.now();
     final bookingCode =
@@ -260,16 +264,20 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
                 Row(children: [
                   Icon(Icons.shield_outlined, color: GT.teal, size: 16),
                   SizedBox(width: 6),
-                  Text('Pembayaran Aman & Terenkripsi',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: GT.teal)),
+                  Expanded(
+                    child: Text('Pembayaran QRIS Aman & Terenkripsi',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: GT.teal),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis),
+                  ),
                 ]),
                 SizedBox(height: 6),
                 Text(
-                  'QRIS diterima di semua bank & e-wallet (GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BNI, BRI, dll.)',
-                  style: TextStyle(fontSize: 11, color: GT.body, height: 1.5),
+                  'Nominal terisi otomatis. Mendukung DANA, GoPay, OVO, ShopeePay, dan m-Banking.',
+                  style: TextStyle(fontSize: 11, color: GT.body, height: 1.45),
                 ),
               ],
             ),
@@ -288,11 +296,15 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: GT.muted)),
-                  Text(rp(_args.total),
-                      style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: GT.teal)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(rp(_args.total),
+                        style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: GT.teal)),
+                  ),
                 ],
               ),
             ),
@@ -446,11 +458,18 @@ class _PaymentProcessScreenState extends State<PaymentProcessScreen> {
                       fontWeight: FontWeight.w700,
                       color: GT.ink)),
             ),
-            Text(rp(_args.total),
-                style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: GT.teal)),
+            const SizedBox(width: 8),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(rp(_args.total),
+                    style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: GT.teal)),
+              ),
+            ),
           ]),
         ),
       ]),
@@ -513,137 +532,203 @@ class _QrisBottomSheetState extends State<_QrisBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final merchant = QrisService.getMerchantInfo(widget.qrisData);
+    final qrSize = (MediaQuery.of(context).size.width * 0.52).clamp(160.0, 210.0);
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
       padding: EdgeInsets.fromLTRB(
-          20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Handle bar
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(99),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Judul
-          Row(children: [
-            const Icon(Icons.qr_code_2_rounded, color: GT.teal, size: 22),
-            const SizedBox(width: 8),
-            const Expanded(
-              child: Text('Scan QRIS untuk Bayar',
-                  style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: GT.ink)),
-            ),
-            // Countdown kecil
+          20, 14, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Handle bar
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              width: 40,
+              height: 4,
               decoration: BoxDecoration(
-                  color: GT.primary, borderRadius: BorderRadius.circular(20)),
-              child: Text(widget.clock,
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: GT.ink)),
-            ),
-          ]),
-          const SizedBox(height: 16),
-
-          // QR Code
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: GT.soft, width: 2),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 20,
-                    offset: const Offset(0, 4))
-              ],
-            ),
-            padding: const EdgeInsets.all(16),
-            child: Column(children: [
-              QrImageView(
-                data: widget.qrisData,
-                version: QrVersions.auto,
-                size: 220,
-                backgroundColor: Colors.white,
-                errorCorrectionLevel: QrErrorCorrectLevel.M,
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(99),
               ),
-              const SizedBox(height: 10),
-              Text('QRIS Go Ticket',
-                  style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: GT.muted)),
+            ),
+            const SizedBox(height: 14),
+
+            // Judul & timer
+            Row(children: [
+              const Icon(Icons.qr_code_2_rounded, color: GT.teal, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'QRIS ${merchant.provider}',
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: GT.ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      '${merchant.name} • ${merchant.city}',
+                      style: const TextStyle(fontSize: 11, color: GT.muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                    color: GT.primary, borderRadius: BorderRadius.circular(20)),
+                child: Text(widget.clock,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: GT.ink)),
+              ),
             ]),
-          ),
-          const SizedBox(height: 14),
+            const SizedBox(height: 14),
 
-          // Nominal
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-                color: GT.soft, borderRadius: BorderRadius.circular(14)),
-            child: Column(children: [
-              const Text('NOMINAL PEMBAYARAN',
-                  style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: GT.muted)),
-              const SizedBox(height: 2),
-              Text(rp(widget.amount),
-                  style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: GT.teal)),
-            ]),
-          ),
-          const SizedBox(height: 10),
-
-          // Instruksi
-          const Text(
-            'Buka GoPay, OVO, DANA, ShopeePay, atau m-Banking,\n'
-            'lalu scan QR di atas untuk menyelesaikan pembayaran.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: GT.body, height: 1.5),
-          ),
-          const SizedBox(height: 16),
-
-          // Tombol konfirmasi
-          SizedBox(
-            width: double.infinity,
-            child: _confirming
-                ? const Center(child: CircularProgressIndicator())
-                : GTButton(
-                    label: 'Saya Sudah Bayar — Konfirmasi',
-                    leading: Icons.check_circle_outline_rounded,
-                    onTap: () {
-                      setState(() => _confirming = true);
-                      widget.onConfirm();
-                    },
+            // QR Code Dinamis
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: GT.soft, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 18,
+                      offset: const Offset(0, 4))
+                ],
+              ),
+              padding: const EdgeInsets.all(14),
+              child: Column(children: [
+                QrImageView(
+                  data: widget.qrisData,
+                  version: QrVersions.auto,
+                  size: qrSize,
+                  backgroundColor: Colors.white,
+                  errorCorrectionLevel: QrErrorCorrectLevel.M,
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: merchant.isConfigured
+                        ? const Color(0xFFE0F2FE)
+                        : GT.soft,
+                    borderRadius: BorderRadius.circular(99),
                   ),
-          ),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Belum Bayar — Kembali',
-                style: TextStyle(color: GT.muted, fontSize: 12)),
-          ),
-        ],
+                  child: Text(
+                    merchant.isConfigured
+                        ? '${merchant.provider} • Nominal Otomatis'
+                        : 'Siap Scan • Nominal Otomatis',
+                    style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: GT.teal),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 12),
+
+            // Nominal + Salin
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                  color: GT.soft, borderRadius: BorderRadius.circular(14)),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('NOMINAL OTOMATIS',
+                          style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: GT.muted)),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(rp(widget.amount),
+                            style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: GT.teal)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: '${widget.amount}'));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Nominal disalin'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 15, color: GT.teal),
+                  label: const Text('Salin',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: GT.teal)),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 10),
+
+            // Instruksi singkat
+            const Text(
+              'Scan via DANA, GoPay, OVO, ShopeePay, atau m-Banking.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: GT.body, height: 1.4),
+            ),
+            const SizedBox(height: 14),
+
+            // Tombol konfirmasi
+            SizedBox(
+              width: double.infinity,
+              child: _confirming
+                  ? const Center(child: CircularProgressIndicator())
+                  : GTButton(
+                      label: 'Saya Sudah Bayar',
+                      leading: Icons.check_circle_outline_rounded,
+                      onTap: () {
+                        setState(() => _confirming = true);
+                        widget.onConfirm();
+                      },
+                    ),
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Kembali',
+                  style: TextStyle(color: GT.muted, fontSize: 12)),
+            ),
+          ],
+        ),
       ),
     );
   }
