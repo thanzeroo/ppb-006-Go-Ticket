@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_ticket_user/core/services/qris_service.dart';
 
@@ -36,6 +39,27 @@ void main() {
 
       expect(dynamicQris.contains('010212'), isTrue);
       expect(dynamicQris.contains('5406325000'), isTrue);
+      expect(QrisService.isValidCrc(dynamicQris), isTrue);
+    });
+
+    test('local .env QRIS_MERCHANT_STATIC (when present) converts to dynamic QRIS', () {
+      final envFile = File('.env');
+      if (!envFile.existsSync()) return;
+
+      dotenv.testLoad(fileInput: envFile.readAsStringSync());
+      final configured = dotenv.env['QRIS_MERCHANT_STATIC']?.trim() ?? '';
+      if (configured.isEmpty) return;
+
+      expect(QrisService.isValidCrc(configured), isTrue);
+      expect(QrisService.isMerchantConfigured, isTrue);
+
+      final info = QrisService.getMerchantInfo();
+      expect(info.provider, 'DANA Bisnis');
+      expect(info.name, isNotEmpty);
+
+      final dynamicQris = QrisService.convertToDynamic(500000);
+      expect(dynamicQris.contains('010212'), isTrue);
+      expect(dynamicQris.contains('5406500000'), isTrue);
       expect(QrisService.isValidCrc(dynamicQris), isTrue);
     });
   });
