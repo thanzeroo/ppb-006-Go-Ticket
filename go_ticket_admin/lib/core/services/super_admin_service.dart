@@ -35,7 +35,10 @@ class SuperAdminService {
           for (final b in (bookingsRes as List)) {
             final m = Map<String, dynamic>.from(b);
             rawBookings.add(m);
-            if (m['status_booking'] == 'confirmed' || m['status_booking'] == 'completed') {
+            if (m['status_booking'] == 'confirmed' ||
+                m['status_booking'] == 'completed' ||
+                m['status_booking'] == 'checked_in' ||
+                m['status_booking'] == 'checked_out') {
               totalRevenue += (m['total_harga'] as num?)?.toDouble() ?? 0;
             }
           }

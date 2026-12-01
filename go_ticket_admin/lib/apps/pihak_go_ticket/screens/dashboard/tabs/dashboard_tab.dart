@@ -62,40 +62,53 @@ class _DashboardTabState extends State<DashboardTab> {
 
   void _recomputeMetrics() {
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final monthStart = DateTime(now.year, now.month, 1);
+    final rawWeekStart = today.subtract(Duration(days: now.weekday - 1));
+    final weekStartInMonth =
+        rawWeekStart.isBefore(monthStart) ? monthStart : rawWeekStart;
+
     final raw = _rawBookings;
-    final filtered = <Map<String, dynamic>>[];
     double rev = 0;
     final counts = List.filled(7, 0);
 
     for (final b in raw) {
       final dateStr = (b['tgl_booking'] ?? b['created_at'])?.toString();
-      final d = (dateStr != null && dateStr.isNotEmpty) ? DateTime.tryParse(dateStr) : null;
+      final parsed =
+          (dateStr != null && dateStr.isNotEmpty) ? DateTime.tryParse(dateStr) : null;
+      final local = parsed?.toLocal();
+      final day = local != null ? DateTime(local.year, local.month, local.day) : null;
 
       bool match = true;
-      if (d != null) {
+      if (day != null) {
         if (_selectedPeriodIndex == 0) {
-          match = d.year == now.year && d.month == now.month && d.day == now.day;
+          match = day == today;
         } else if (_selectedPeriodIndex == 1) {
-          final diff = now.difference(d).inDays;
-          match = diff <= 7 && diff >= 0;
+          match = !day.isBefore(weekStartInMonth) && !day.isAfter(today);
         } else if (_selectedPeriodIndex == 2) {
-          match = d.year == now.year && d.month == now.month;
+          match = day.year == now.year && day.month == now.month;
         } else if (_selectedPeriodIndex == 3) {
-          match = d.year == _selectedYear;
+          match = day.year == _selectedYear;
         } else if (_selectedPeriodIndex == 4 && _customDateRange != null) {
-          match = d.isAfter(_customDateRange!.start.subtract(const Duration(seconds: 1))) &&
-              d.isBefore(_customDateRange!.end.add(const Duration(days: 1)));
+          final start = DateTime(_customDateRange!.start.year,
+              _customDateRange!.start.month, _customDateRange!.start.day);
+          final end = DateTime(_customDateRange!.end.year,
+              _customDateRange!.end.month, _customDateRange!.end.day);
+          match = !day.isBefore(start) && !day.isAfter(end);
         }
 
-        final diffDays = now.difference(d).inDays;
+        final diffDays = today.difference(day).inDays;
         if (diffDays >= 0 && diffDays < 7) {
           counts[6 - diffDays]++;
         }
       }
 
       if (match) {
-        filtered.add(b);
-        if (b['status_booking'] == 'confirmed' || b['status_booking'] == 'completed') {
+        final st = b['status_booking']?.toString().toLowerCase() ?? '';
+        if (st == 'confirmed' ||
+            st == 'completed' ||
+            st == 'checked_in' ||
+            st == 'checked_out') {
           rev += (b['total_harga'] as num?)?.toDouble() ?? 0;
         }
       }

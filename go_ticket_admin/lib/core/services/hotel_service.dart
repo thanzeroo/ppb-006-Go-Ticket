@@ -54,9 +54,36 @@ class HotelService {
         final res = await q;
 
         if (res != null) {
-          final list = (res as List)
-              .map((h) => HotelModel.fromJson(Map<String, dynamic>.from(h)))
-              .toList();
+          final Map<String, ({double sum, int count})> ratingsMap = {};
+          try {
+            final ulasanRes = await sb
+                .table(SupabaseConfig.tableUlasan)
+                ?.select('id_penginapan, rating_bintang');
+            if (ulasanRes != null) {
+              for (final row in (ulasanRes as List)) {
+                final m = Map<String, dynamic>.from(row);
+                final hId = m['id_penginapan']?.toString() ?? '';
+                final score = (m['rating_bintang'] as num?)?.toDouble() ?? 0.0;
+                if (hId.isEmpty || score <= 0) continue;
+                final prev = ratingsMap[hId];
+                ratingsMap[hId] = prev == null
+                    ? (sum: score, count: 1)
+                    : (sum: prev.sum + score, count: prev.count + 1);
+              }
+            }
+          } catch (_) {}
+
+          final list = (res as List).map((raw) {
+            final h = HotelModel.fromJson(Map<String, dynamic>.from(raw));
+            final stats = ratingsMap[h.id];
+            if (stats != null) {
+              return h.copyWith(
+                rating: stats.sum / stats.count,
+                reviewCount: stats.count,
+              );
+            }
+            return h.copyWith(rating: 0.0, reviewCount: 0);
+          }).toList();
 
           // Sorting
           if (sortBy == 'Harga Terendah') {

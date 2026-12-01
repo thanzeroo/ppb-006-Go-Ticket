@@ -15,6 +15,7 @@ class KeuanganTab extends StatefulWidget {
 
 class _KeuanganTabState extends State<KeuanganTab> {
   int _selectedPeriod = 1; // 0 = Harian, 1 = Bulanan, 2 = Tahunan
+  int _selectedYear = DateTime.now().year;
 
   Map<String, dynamic> _stats = {};
   bool _isLoading = true;
@@ -51,12 +52,97 @@ class _KeuanganTabState extends State<KeuanganTab> {
     return (_stats['paymentsList'] as List<Map<String, dynamic>>?) ?? [];
   }
 
+  List<Map<String, dynamic>> get _rawBookings {
+    return (_stats['bookingsList'] as List<Map<String, dynamic>>?) ?? [];
+  }
+
+  bool _matchesSelectedPeriod(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return false;
+    final parsed = DateTime.tryParse(dateStr)?.toLocal();
+    if (parsed == null) return false;
+    final now = DateTime.now();
+    if (_selectedPeriod == 0) {
+      return parsed.year == now.year &&
+          parsed.month == now.month &&
+          parsed.day == now.day;
+    } else if (_selectedPeriod == 1) {
+      return parsed.year == _selectedYear && parsed.month == now.month;
+    } else {
+      return parsed.year == _selectedYear;
+    }
+  }
+
+  List<Map<String, dynamic>> get _filteredPayments {
+    return _rawPayments
+        .where((p) => _matchesSelectedPeriod(p['tgl_bayar']?.toString()))
+        .toList();
+  }
+
+  double get _filteredGrossRevenue {
+    double sum = 0;
+    for (final b in _rawBookings) {
+      final st = b['status_booking']?.toString().toLowerCase() ?? '';
+      if (st != 'confirmed' &&
+          st != 'completed' &&
+          st != 'checked_in' &&
+          st != 'checked_out') {
+        continue;
+      }
+      final dateStr = (b['tgl_booking'] ?? b['created_at'])?.toString();
+      if (_matchesSelectedPeriod(dateStr)) {
+        sum += (b['total_harga'] as num?)?.toDouble() ?? 0;
+      }
+    }
+    if (sum == 0 && _filteredPayments.isNotEmpty) {
+      for (final p in _filteredPayments) {
+        sum += (p['nominal_bayar'] as num?)?.toDouble() ?? 0;
+      }
+    }
+    return sum;
+  }
+
   List<Map<String, dynamic>> get _pagedPayments {
-    final list = _rawPayments;
+    final list = _filteredPayments;
     final startIndex = (_currentPage - 1) * _pageSize;
     if (startIndex >= list.length) return [];
     final endIndex = (startIndex + _pageSize).clamp(0, list.length);
     return list.sublist(startIndex, endIndex);
+  }
+
+  Future<void> _pickYear() async {
+    final currentYear = DateTime.now().year;
+    final years = List.generate(8, (i) => currentYear - i);
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text(
+          'Pilih Tahun',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        children: years.map((y) {
+          return SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, y),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('$y', style: const TextStyle(fontSize: 14)),
+                  if (y == _selectedYear)
+                    const Icon(Icons.check, size: 18, color: Color(0xFF007A94)),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+    if (chosen != null && mounted) {
+      setState(() {
+        _selectedYear = chosen;
+        _currentPage = 1;
+      });
+    }
   }
 
   @override
@@ -154,68 +240,117 @@ class _KeuanganTabState extends State<KeuanganTab> {
   }
 
   // ---------------------------------------------------------------------------
-  // Period Segmented Switcher
+  // Period Segmented Switcher + Year Picker
   // ---------------------------------------------------------------------------
   Widget _buildPeriodSegmentedControl() {
     final periods = ['Harian', 'Bulanan', 'Tahunan'];
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: List.generate(periods.length, (index) {
-          final isSelected = _selectedPeriod == index;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _selectedPeriod = index),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  periods[index],
-                  style: TextStyle(
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: List.generate(periods.length, (index) {
+                final isSelected = _selectedPeriod == index;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() {
+                      _selectedPeriod = index;
+                      _currentPage = 1;
+                    }),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.white : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.05),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        periods[index],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.w800 : FontWeight.w600,
+                          color: isSelected
+                              ? const Color(0xFF007A94)
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        InkWell(
+          onTap: _pickYear,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.calendar_today_rounded,
+                    size: 13, color: Color(0xFF007A94)),
+                const SizedBox(width: 4),
+                Text(
+                  '$_selectedYear',
+                  style: const TextStyle(
                     fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected
-                        ? const Color(0xFF007A94)
-                        : const Color(0xFF64748B),
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
                   ),
                 ),
-              ),
+                const Icon(Icons.arrow_drop_down,
+                    size: 16, color: Color(0xFF64748B)),
+              ],
             ),
-          );
-        }),
-      ),
+          ),
+        ),
+      ],
     );
   }
 
   // ---------------------------------------------------------------------------
-  // Hero Card: Pendapatan Bersih
+  // Hero Card: Komisi Platform (10%)
   // ---------------------------------------------------------------------------
   Widget _buildNetRevenueHeroCard() {
-    final baseRev = (_stats['totalRevenue'] as num?)?.toDouble() ?? 0;
-    final periodMultiplier = _selectedPeriod == 0
-        ? 0.05
-        : (_selectedPeriod == 1 ? 1.0 : 12.0);
-    final totalRev = baseRev * periodMultiplier;
-    final netRev = totalRev * 0.9; // setelah fee 10%
+    final totalRev = _filteredGrossRevenue;
     final komisi = totalRev * 0.1;
+    final netHotel = totalRev * 0.9;
+    final now = DateTime.now();
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+    ];
+    final periodLabel = _selectedPeriod == 0
+        ? 'Hari Ini (${now.day} ${months[now.month - 1]} ${now.year})'
+        : (_selectedPeriod == 1
+            ? 'Bulan ${months[now.month - 1]} $_selectedYear'
+            : 'Tahun $_selectedYear');
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -240,24 +375,52 @@ class _KeuanganTabState extends State<KeuanganTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title
-          const Text(
-            'Pendapatan Bersih',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFFB2EBF2),
-              letterSpacing: 0.5,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Flexible(
+                child: Text(
+                  'Komisi Go Ticket (10%)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFB2EBF2),
+                    letterSpacing: 0.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    periodLabel,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
 
-          // Big Amount
+          // Big Amount: Komisi Platform
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              netRev > 0 ? CurrencyFormatter.toRupiah(netRev.round()) : 'Rp 0',
+              komisi > 0 ? CurrencyFormatter.toRupiah(komisi.round()) : 'Rp 0',
               style: const TextStyle(
                 fontSize: 27,
                 fontWeight: FontWeight.w900,
@@ -283,7 +446,7 @@ class _KeuanganTabState extends State<KeuanganTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Pendapatan Kotor',
+                      'Total Transaksi',
                       style: TextStyle(
                         fontSize: 11,
                         color: Color(0xFFB2EBF2),
@@ -311,7 +474,7 @@ class _KeuanganTabState extends State<KeuanganTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Komisi Sistem (10%)',
+                      'Bagian Mitra (90%)',
                       style: TextStyle(
                         fontSize: 11,
                         color: Color(0xFFB2EBF2),
@@ -322,7 +485,7 @@ class _KeuanganTabState extends State<KeuanganTab> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        komisi > 0 ? CurrencyFormatter.toRupiah(komisi.round()) : 'Rp 0',
+                        netHotel > 0 ? CurrencyFormatter.toRupiah(netHotel.round()) : 'Rp 0',
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
@@ -398,7 +561,7 @@ class _KeuanganTabState extends State<KeuanganTab> {
   // ---------------------------------------------------------------------------
   Widget _buildTransactionsCard() {
     final list = _pagedPayments;
-    final total = _rawPayments.length;
+    final total = _filteredPayments.length;
 
     return Container(
       padding: const EdgeInsets.all(16),

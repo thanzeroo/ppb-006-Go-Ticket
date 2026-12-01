@@ -25,23 +25,22 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
   final _descController = TextEditingController();
 
   // Section 2: Tipe & Skema Diskon
-  int _discountType = 0; // 0 = Persentase, 1 = Nominal Flat, 2 = Gratis Ekstra
+  int _discountType = 0; // 0 = Persentase, 1 = Nominal Flat
   final _discountValueController = TextEditingController();
   final _maxDiscountController = TextEditingController();
 
   // Section 3: Masa Berlaku
-  int _periodTab = 0; // 0 = Periode Booking, 1 = Periode Stay
   DateTime? _selectedStartDate;
   DateTime? _selectedEndDate;
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
-  int _applicableDays = 0; // 0 = All Days, 1 = Weekday, 2 = Weekend
+  int _applicableDays = 0; // 0 = All Days, 1 = Weekday
 
   // Section 4: Kuota & Batas Klaim
   final _totalQuotaController = TextEditingController(text: '100');
-  final _limitPerAccountController = TextEditingController(text: '1x Klaim');
+  final _limitPerAccountController = TextEditingController(text: '1');
   final _minTxController = TextEditingController();
-  final _minStayController = TextEditingController(text: 'Min. 1 Malam');
+  final _minStayController = TextEditingController(text: '1');
 
   // Section 5: Cakupan Kamar
   int _roomCoverage = 1; // 0 = Semua Kamar, 1 = Kamar Tertentu
@@ -232,7 +231,7 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
           maxDiscount: maxDisc > 0 ? maxDisc : null,
           minTransaction: minTx > 0 ? minTx : null,
           totalQuota: totalQuota > 0 ? totalQuota : 100,
-          seasonCategory: _applicableDays == 2 ? 'Weekend Escape' : 'Spesial',
+          seasonCategory: _applicableDays == 1 ? 'Weekday' : 'Spesial',
           startDate: _selectedStartDate ?? DateTime.now(),
           endDate:
               _selectedEndDate ?? DateTime.now().add(const Duration(days: 30)),
@@ -792,7 +791,7 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
           ),
           const SizedBox(height: 14),
 
-          // 3 Discount Type Cards
+          // 2 Discount Type Cards
           Row(
             children: [
               Expanded(
@@ -804,7 +803,7 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                   onTap: () => setState(() => _discountType = 0),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
                 child: _buildDiscountTypeCard(
                   icon: Icons.payments_outlined,
@@ -812,16 +811,6 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                   sub: '(Rp) Tetap',
                   isSelected: _discountType == 1,
                   onTap: () => setState(() => _discountType = 1),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: _buildDiscountTypeCard(
-                  icon: Icons.card_giftcard_rounded,
-                  title: 'Gratis Ekstra',
-                  sub: 'Add-on Item',
-                  isSelected: _discountType == 2,
-                  onTap: () => setState(() => _discountType = 2),
                 ),
               ),
             ],
@@ -878,106 +867,6 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-
-          // SIMULASI NILAI RIIL Card
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFF6FF),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFBFDBFE)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.calculate_outlined, size: 15, color: Color(0xFF2563EB)),
-                          SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'SIMULASI NILAI RIIL',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF1E40AF),
-                                letterSpacing: 0.5,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          'Contoh Estimasi',
-                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: Color(0xFF1E40AF)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Flexible(child: Text('Harga Dasar / Malam:', style: TextStyle(fontSize: 10.5, color: Color(0xFF475569)))),
-                    Text('Rp 1.000.000', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Flexible(child: Text('Contoh Diskon 25%:', style: TextStyle(fontSize: 10.5, color: Color(0xFF2563EB), fontWeight: FontWeight.w600))),
-                    Text('-Rp 250.000', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2563EB))),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                const Divider(height: 1, color: Color(0xFFBFDBFE)),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Flexible(child: Text('Estimasi Bayar Tamu:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)))),
-                    Text('Rp 750.000', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF00758F))),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Icon(Icons.info_outline_rounded, size: 12, color: Color(0xFF64748B)),
-                    SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        'Komisi dihitung dari total bersih setelah potongan promo.',
-                        style: TextStyle(fontSize: 9, color: Color(0xFF64748B), height: 1.3),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
           ),
         ],
       ),
@@ -1079,70 +968,6 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Period Switcher Toggle
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _periodTab = 0),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      decoration: BoxDecoration(
-                        color: _periodTab == 0 ? Colors.white : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: _periodTab == 0
-                            ? [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.05),
-                                  blurRadius: 4,
-                                ),
-                              ]
-                            : null,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        'Periode Booking',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: _periodTab == 0 ? FontWeight.w800 : FontWeight.w600,
-                          color: _periodTab == 0 ? const Color(0xFF0F172A) : const Color(0xFF64748B),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _periodTab = 1),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      decoration: BoxDecoration(
-                        color: _periodTab == 1 ? Colors.white : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        'Periode Stay / Menginap',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: _periodTab == 1 ? FontWeight.w800 : FontWeight.w600,
-                          color: _periodTab == 1 ? const Color(0xFF0F172A) : const Color(0xFF64748B),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-
           // 2 Date Fields: Mulai Promo & Berakhir Promo
           Row(
             children: [
@@ -1231,12 +1056,6 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
             index: 1,
             title: 'Hanya Weekday (Senin - Kamis)',
             sub: 'Meningkatkan okupansi low-traffic weekday',
-          ),
-          const SizedBox(height: 6),
-          _buildApplicableDayOption(
-            index: 2,
-            title: 'Eksklusif Weekend (Jumat - Minggu)',
-            sub: 'Khusus reservasi paket akhir pekan',
           ),
         ],
       ),
@@ -1346,27 +1165,18 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Flexible(
-                          child: Text(
-                            'Total Kuota',
-                            style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        SizedBox(width: 4),
-                        Text('Bebas', style: TextStyle(fontSize: 9.5, color: Color(0xFF007A94))),
-                      ],
+                    const Text(
+                      'Total Kuota',
+                      style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     _buildInputBox(
                       controller: _totalQuotaController,
-                      suffixText: 'Kupon',
+                      hint: '100',
                       keyboardType: TextInputType.number,
-                      inputFormatters: [ThousandsSeparatorInputFormatter()],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
                   ],
                 ),
@@ -1378,7 +1188,12 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                   children: [
                     const Text('Batas per Akun', style: TextStyle(fontSize: 10, color: Color(0xFF64748B))),
                     const SizedBox(height: 4),
-                    _buildInputBox(controller: _limitPerAccountController),
+                    _buildInputBox(
+                      controller: _limitPerAccountController,
+                      hint: '1',
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    ),
                   ],
                 ),
               ),
@@ -1397,6 +1212,7 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                     const SizedBox(height: 4),
                     _buildInputBox(
                       controller: _minTxController,
+                      hint: '0',
                       prefixText: 'Rp ',
                       keyboardType: TextInputType.number,
                       inputFormatters: [ThousandsSeparatorInputFormatter()],
@@ -1413,7 +1229,9 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                     const SizedBox(height: 4),
                     _buildInputBox(
                       controller: _minStayController,
-                      suffixIcon: Icons.keyboard_arrow_down_rounded,
+                      hint: '1',
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
                   ],
                 ),
@@ -1664,7 +1482,10 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 value: _publicDiscovery,
                 activeThumbColor: Colors.white,
                 activeTrackColor: const Color(0xFF00C2FF),
-                onChanged: (val) => setState(() => _publicDiscovery = val),
+                onChanged: (val) => setState(() {
+                  _publicDiscovery = val;
+                  _secretCode = !val;
+                }),
               ),
             ],
           ),
@@ -1692,7 +1513,10 @@ class _TambahPromoScreenState extends State<TambahPromoScreen> {
                 value: _secretCode,
                 activeThumbColor: Colors.white,
                 activeTrackColor: const Color(0xFF00C2FF),
-                onChanged: (val) => setState(() => _secretCode = val),
+                onChanged: (val) => setState(() {
+                  _secretCode = val;
+                  _publicDiscovery = !val;
+                }),
               ),
             ],
           ),
