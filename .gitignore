@@ -52,3 +52,5 @@ dist/
 !.env.example
 cexret.txt
 *secret*
+
+note

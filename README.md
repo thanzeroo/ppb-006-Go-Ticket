@@ -23,23 +23,6 @@ Repository ini terdiri dari 3 aplikasi Flutter mandiri (versi `2.0.0+1`) dengan 
 
 ---
 
-## Struktur Modul Inti (`lib/core/`)
-
-Setiap aplikasi memiliki lapisan `lib/core/` dengan peran terpisah sehingga perubahan konfigurasi cukup dilakukan di satu lokasi:
-
-- `lib/core/config/supabase_config.dart` — Pembaca kredensial Supabase (`--dart-define` / `.env`), helper URL Supabase Storage, serta konstanta nama 25 tabel database.
-- `lib/core/constants/app_constants.dart` — Pusat parameter aplikasi yang mudah diubah: `appVersion`, timeout startup & HTTP, ukuran paginasi, batas malam/tamu, `maxAdminPerHotel`, `taxAndServiceRate`, `defaultHotelFallbackPrice`, hingga konfigurasi model & token AI **Tiko**.
-- `lib/core/constants/app_colors.dart` — Palet warna resmi brand, semantik, dan latar belakang.
-- `lib/core/constants/api_endpoints.dart` — Definisi endpoint REST API & skema path backend.
-- `lib/core/models/` — Model data terstruktur (`UserModel`, `HotelModel`, `RoomModel`, `BookingModel`, `BookingArgs`, `ReviewModel`, `PayoutModel`, `MaintenanceTicketModel`, `HotelAdminModel`).
-- `lib/core/services/` — Lapisan akses data & logika bisnis (`AppInitializer`, `SupabaseService`, `AuthService`, `HotelService`, `BookingService`, `CustomerDataService`, `ReviewService`, `PromoService`, `QrisService`, `MaintenanceService`, `SuperAdminService`, `HotelOperationsStore`, `HotelImageUploadService`, `TikoChatService`).
-- `lib/core/network/` — Client HTTP (`ApiClient`) dan pemetaan error (`ApiException`).
-- `lib/core/theme/` & `lib/core/utils/` — Tema UI (`AppTheme`, `HotelAdminTheme`, `AppTextStyles`) dan utilitas (`CurrencyFormatter`, `DateFormatter`, `StorageHelper`).
-- `lib/core/widgets/` — Komponen UI reusable (`GTCard`, `AppPaginationBar`, `CustomButton`, `CustomTextField`, `TikoChatBubble`, `TikoChatbotScreen`, `UserAvatar`, `TermsAndPolicyScreen`, dll.).
-
-Dokumentasi rincian setiap file di dalam `lib/core/` tersedia di [`go_ticket_user/lib/core/core.md`](go_ticket_user/lib/core/core.md).
-
----
 
 ## Keamanan & Manajemen Kredensial
 
