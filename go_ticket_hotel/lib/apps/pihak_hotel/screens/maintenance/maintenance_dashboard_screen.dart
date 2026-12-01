@@ -102,27 +102,30 @@ class _MaintenanceDashboardScreenState
             ),
           ),
           const SizedBox(width: 10),
-          Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE0F4FB),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFBAE6FD)),
-              ),
-              child: const Text(
-                'Maintenance',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF00758F),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0F4FB),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFBAE6FD)),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                child: const Text(
+                  'Maintenance',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF00758F),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           // Tombol Logout Merah (Hanya Icon)
           Tooltip(
             message: 'Keluar',

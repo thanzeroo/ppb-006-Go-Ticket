@@ -258,7 +258,7 @@ class MaintenanceTicketModel {
     MaintenanceStatus parseStatus(dynamic val) {
       if (val == null) return MaintenanceStatus.open;
       final s = val.toString().toLowerCase();
-      if (s == 'selesai' || s == 'bersih' || s == 'resolved') {
+      if (s.contains('selesai') || s.contains('siap huni') || s == 'bersih' || s == 'resolved') {
         return MaintenanceStatus.resolved;
       }
       if (s == 'dalam_proses' || s == 'in_progress' || s == 'sedang_dibersihkan') {
@@ -290,6 +290,7 @@ class MaintenanceTicketModel {
       description: json['description'] ??
           json['deskripsi_kerusakan'] ??
           json['catatan_kebersihan'] ??
+          json['catatan_sanitasi'] ??
           '',
       category: json['category'] ??
           (json['id_tugas_kebersihan'] != null ? 'Kebersihan' : 'Kerusakan'),
@@ -307,7 +308,8 @@ class MaintenanceTicketModel {
           [],
       assignedToId: json['assigned_to_id']?.toString() ??
           json['ditugaskan_ke']?.toString() ??
-          json['id_staf_petugas']?.toString(),
+          json['id_staf_petugas']?.toString() ??
+          json['id_staf']?.toString(),
       assignedToName: json['assigned_to_name'] ?? 'Teknisi Maintenance',
       resolutionNotes: json['resolution_notes'] ?? json['tindakan_perbaikan'],
       estimatedCost: json['estimated_cost'],

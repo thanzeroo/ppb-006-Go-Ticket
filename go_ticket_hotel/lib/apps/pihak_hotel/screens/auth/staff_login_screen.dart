@@ -48,8 +48,8 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
   );
   final List<FocusNode> _pinFocusNodes = List.generate(6, (_) => FocusNode());
 
-  // Status Shift Tugas Staf: 0 = Pagi, 1 = Sore, 2 = Malam
-  int _selectedShift = 0;
+  // Status Shift default (tanpa pilihan shift di UI login)
+  final int _selectedShift = 0;
 
   // Kredensial switch & password visibility
   bool _rememberCredentials = true;
@@ -375,58 +375,6 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
         ),
         const SizedBox(height: 16),
 
-        // Header Pilih Shift Tugas
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            Flexible(
-              child: Text(
-                'Pilih Shift Tugas',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            SizedBox(width: 8),
-            Text(
-              'Wajib Dipilih',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF007F9D),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-
-        // 3 Kartu Shift
-        _buildShiftCard(
-          index: 0,
-          title: 'Shift Pagi',
-          time: '07:00 - 15:00 WIB',
-          icon: Icons.wb_sunny_outlined,
-        ),
-        const SizedBox(height: 8),
-        _buildShiftCard(
-          index: 1,
-          title: 'Shift Sore',
-          time: '15:00 - 23:00 WIB',
-          icon: Icons.wb_twilight_rounded,
-        ),
-        const SizedBox(height: 8),
-        _buildShiftCard(
-          index: 2,
-          title: 'Shift Malam',
-          time: '23:00 - 07:00 WIB',
-          icon: Icons.nightlight_round_outlined,
-        ),
-        const SizedBox(height: 16),
-
         // Toggle Ingat Kredensial
         _buildRememberCredentialsRow(label: 'Ingat kredensial di perangkat hotel ini'),
         const SizedBox(height: 18),
@@ -437,105 +385,6 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
           onTap: _submitLogin,
         ),
       ],
-    );
-  }
-
-  /// Kartu Pilihan Shift
-  Widget _buildShiftCard({
-    required int index,
-    required String title,
-    required String time,
-    required IconData icon,
-  }) {
-    final isSelected = _selectedShift == index;
-
-    return InkWell(
-      onTap: () => setState(() => _selectedShift = index),
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF1F5FD) : const Color(0xFFF8FAFD),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF00C2FF) : Colors.transparent,
-            width: 1.2,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFD8F3FE) : const Color(0xFFE2E8F0).withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                icon,
-                size: 20,
-                color: isSelected ? const Color(0xFF008DA5) : const Color(0xFF64748B),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A),
-                    ),
-                  ),
-                  Text(
-                    time,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isSelected) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFBAF0FD),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  'Aktif',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF006D84),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.check_circle_rounded,
-                color: Color(0xFF00C2FF),
-                size: 20,
-              ),
-            ] else ...[
-              Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 

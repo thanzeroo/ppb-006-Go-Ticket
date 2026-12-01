@@ -23,8 +23,8 @@ class KebersihanTab extends StatefulWidget {
 }
 
 class _KebersihanTabState extends State<KebersihanTab> {
-  int _selectedFloorIndex = 0; // 0: Semua Lantai, 1: Lantai 1, 2: Lantai 2, 3: Lantai 3
-  int _selectedStatusFilter = 0; // 0: Semua, 1: Antrean (Perlu Bersih), 2: Proses, 3: Selesai Siap Huni
+  int _selectedFloorIndex = 0; // 0: Semua Lantai, 1: Lantai 1, ...
+  int _selectedStatusFilter = 0; // 0: Semua, 1: Perlu Bersih, 2: Selesai Dibersihkan
 
   int _currentPage = 1;
 
@@ -46,6 +46,7 @@ class _KebersihanTabState extends State<KebersihanTab> {
   }
 
   List<CleaningTaskItem> _dbCleaningTasks = [];
+  List<Map<String, dynamic>> _allRooms = [];
 
   Future<void> _loadData() async {
     try {
@@ -66,50 +67,114 @@ class _KebersihanTabState extends State<KebersihanTab> {
         ),
       ]);
 
+      final allTickets = results[0] as List<MaintenanceTicketModel>;
+      final cleaningTickets = allTickets
+          .where((t) => t.category == TicketCategory.cleaning)
+          .toList();
+
       final kamarResp = results[1] as http.Response;
-      final List<CleaningTaskItem> synced = [];
+      final List<Map<String, dynamic>> roomsList = [];
+      final Map<String, Map<String, dynamic>> roomByIdOrNo = {};
       if (kamarResp.statusCode == 200) {
-        final List<dynamic> rooms = jsonDecode(kamarResp.body);
-        for (final r in rooms) {
-          final status = (r['status_kamar'] ?? '').toString().toLowerCase();
-          // Abaikan kamar yang rusak; fokus pada kamar kotor/proses/bersih
-          if (status.contains('rusak') || status.contains('maint')) continue;
-          if (status.contains('kotor') ||
-              status.contains('dirty') ||
-              status.contains('bersih') ||
-              status.contains('clean')) {
-            final roomNo = (r['nomor_kamar'] ?? r['id_kamar']).toString();
-            final floor = int.tryParse((r['lantai'] ?? '1').toString()) ?? 1;
-            final tipeMap = r['tipe_kamar'];
-            final tipeName = tipeMap is Map
-                ? (tipeMap['nama_tipe'] ?? 'Kamar').toString()
-                : 'Kamar';
-            final isCleaning =
-                status.contains('proses') || status.contains('sedang');
-            synced.add(CleaningTaskItem(
-              id: 'DB-${r['id_kamar']}',
-              roomNumber: roomNo,
-              floorNumber: floor,
-              roomTypeName: tipeName,
-              checkoutTime: DateTime.now(),
-              checkoutType: CheckoutType.normal,
-              isCleaning: isCleaning,
-              isCleaned: false,
-            ));
-          }
+        final List<dynamic> decoded = jsonDecode(kamarResp.body);
+        for (final r in decoded) {
+          final map = Map<String, dynamic>.from(r);
+          roomsList.add(map);
+          roomByIdOrNo[map['id_kamar']?.toString() ?? ''] = map;
+          roomByIdOrNo[map['nomor_kamar']?.toString() ?? ''] = map;
         }
       }
-      if (mounted) {
-        setState(() => _dbCleaningTasks = synced);
+
+      final List<CleaningTaskItem> synced = [];
+      final Set<String> seenRoomNos = {};
+
+      // 1. Masukkan laporan kebersihan dari tabel laporan_kebersihan
+      for (final t in cleaningTickets) {
+        final matchedRoom = roomByIdOrNo[t.roomId ?? ''] ??
+            roomByIdOrNo[(t.roomNumber ?? '').replaceAll('Kamar ', '').trim()];
+        final roomNo = matchedRoom != null
+            ? (matchedRoom['nomor_kamar'] ?? t.roomId ?? '-').toString()
+            : (t.roomId ?? t.roomNumber ?? '-').toString();
+        final floor = matchedRoom != null
+            ? (int.tryParse((matchedRoom['lantai'] ?? '1').toString()) ?? 1)
+            : 1;
+        final tipeMap = matchedRoom?['tipe_kamar'];
+        final tipeName = tipeMap is Map
+            ? (tipeMap['nama_tipe'] ?? 'Kamar').toString()
+            : 'Kamar';
+        final isCleaned = t.status == MaintenanceStatus.resolved;
+        seenRoomNos.add(roomNo);
+        synced.add(CleaningTaskItem(
+          id: 'LAP-${t.id}',
+          roomNumber: roomNo,
+          floorNumber: floor,
+          roomTypeName: tipeName,
+          checkoutTime: t.createdAt,
+          checkoutType: CheckoutType.normal,
+          isCleaning: false,
+          isCleaned: isCleaned,
+        ));
       }
-    } catch (_) {}
+
+      // 2. Masukkan kamar kotor / perlu dibersihkan dari tabel kamar
+      for (final r in roomsList) {
+        final status = (r['status_kamar'] ?? '').toString().toLowerCase();
+        if (status.contains('rusak') || status.contains('maint')) continue;
+        final roomNo = (r['nomor_kamar'] ?? r['id_kamar']).toString();
+        if (seenRoomNos.contains(roomNo)) continue;
+        if (status.contains('kotor') ||
+            status.contains('dirty') ||
+            status.contains('proses') ||
+            status.contains('clean')) {
+          final floor = int.tryParse((r['lantai'] ?? '1').toString()) ?? 1;
+          final tipeMap = r['tipe_kamar'];
+          final tipeName = tipeMap is Map
+              ? (tipeMap['nama_tipe'] ?? 'Kamar').toString()
+              : 'Kamar';
+          synced.add(CleaningTaskItem(
+            id: 'DB-${r['id_kamar']}',
+            roomNumber: roomNo,
+            floorNumber: floor,
+            roomTypeName: tipeName,
+            checkoutTime: DateTime.now(),
+            checkoutType: CheckoutType.normal,
+            isCleaning: false,
+            isCleaned: false,
+          ));
+        }
+      }
+
+      if (mounted) {
+        setState(() {
+          _allRooms = roomsList;
+          _dbCleaningTasks = synced;
+        });
+      }
+    } catch (e) {
+      debugPrint('⚠️ [KebersihanTab] load error: $e');
+    }
   }
 
-  /// Modal Laporan Kebersihan Kamar (pengganti Lapor Kerusakan di tab Kebersihan)
+  /// Modal Laporan Kebersihan Kamar (pilih Lantai & Nomor Kamar dari DB)
   void _showLaporanKebersihanModal() {
-    final roomCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
-    String statusKebersihan = 'Selesai Dibersihkan (Siap Huni)';
+    final floors = _allRooms
+        .map((r) => int.tryParse((r['lantai'] ?? '1').toString()) ?? 1)
+        .toSet()
+        .toList()
+      ..sort();
+    if (floors.isEmpty) floors.addAll([1, 2, 3]);
+
+    int selectedFloor = floors.first;
+    List<Map<String, dynamic>> roomsForFloor = _allRooms
+        .where((r) =>
+            (int.tryParse((r['lantai'] ?? '1').toString()) ?? 1) ==
+            selectedFloor)
+        .toList();
+    Map<String, dynamic>? selectedRoom =
+        roomsForFloor.isNotEmpty ? roomsForFloor.first : null;
+
+    String statusKebersihan = 'Perlu Dibersihkan';
     bool isSaving = false;
 
     showModalBottomSheet(
@@ -117,166 +182,251 @@ class _KebersihanTabState extends State<KebersihanTab> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Container(
-          padding: EdgeInsets.only(
-            left: 18,
-            right: 18,
-            top: 16,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Laporan Kebersihan Kamar',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+        builder: (ctx, setSheetState) {
+          roomsForFloor = _allRooms
+              .where((r) =>
+                  (int.tryParse((r['lantai'] ?? '1').toString()) ?? 1) ==
+                  selectedFloor)
+              .toList();
+          if (selectedRoom == null && roomsForFloor.isNotEmpty) {
+            selectedRoom = roomsForFloor.first;
+          }
+
+          return Container(
+            padding: EdgeInsets.only(
+              left: 18,
+              right: 18,
+              top: 16,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Laporan Kebersihan Kamar',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: roomCtrl,
-                  decoration: InputDecoration(
-                    labelText: 'Nomor Kamar *',
-                    hintText: 'Masukkan nomor kamar (contoh: 102)',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: statusKebersihan,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: 'Status Kebersihan',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'Selesai Dibersihkan (Siap Huni)',
-                      child: Text('Selesai Dibersihkan (Siap Huni)',
-                          style: TextStyle(fontSize: 12.5)),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Sedang Dibersihkan',
-                      child: Text('Sedang Dibersihkan',
-                          style: TextStyle(fontSize: 12.5)),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Perlu Pembersihan Ulang',
-                      child: Text('Perlu Pembersihan Ulang',
-                          style: TextStyle(fontSize: 12.5)),
-                    ),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) {
-                      setSheetState(() => statusKebersihan = v);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: notesCtrl,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    labelText: 'Catatan Kebersihan & Sanitasi',
-                    hintText: 'Masukkan catatan kondisi kebersihan kamar',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 44,
-                  child: ElevatedButton.icon(
-                    onPressed: isSaving
-                        ? null
-                        : () async {
-                            final roomNo = roomCtrl.text.trim();
-                            if (roomNo.isEmpty) {
-                              _showActionSnackbar('Nomor kamar wajib diisi.');
-                              return;
-                            }
-                            setSheetState(() => isSaving = true);
-                            try {
-                              final svcKey = SupabaseConfig
-                                      .supabaseServiceRoleKey.isNotEmpty
-                                  ? SupabaseConfig.supabaseServiceRoleKey
-                                  : SupabaseConfig.activeApiKey;
-                              final hotelId = AuthService
-                                      .instance.currentUser?.managedHotelId ??
-                                  '1';
-                              final staffId =
-                                  AuthService.instance.currentUser?.id ??
-                                      'MTC';
+                  const SizedBox(height: 12),
 
-                              await http.post(
-                                Uri.parse(
-                                    '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableLaporanKebersihan}'),
-                                headers: {
-                                  'apikey': svcKey,
-                                  'Authorization': 'Bearer $svcKey',
-                                  'Content-Type': 'application/json',
-                                  'Prefer': 'return=minimal',
-                                },
-                                body: jsonEncode({
-                                  'id_kamar': roomNo,
-                                  'id_staf': staffId,
-                                  'status_kebersihan': statusKebersihan,
-                                  'catatan_sanitasi': notesCtrl.text.trim(),
-                                  'tgl_tugas': DateTime.now().toIso8601String(),
-                                }),
-                              );
+                  // Pilih Lantai
+                  DropdownButtonFormField<int>(
+                    initialValue: selectedFloor,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Lantai *',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                    ),
+                    items: floors
+                        .map((f) => DropdownMenuItem(
+                              value: f,
+                              child: Text('Lantai $f',
+                                  style: const TextStyle(fontSize: 13)),
+                            ))
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        setSheetState(() {
+                          selectedFloor = v;
+                          final nextRooms = _allRooms
+                              .where((r) =>
+                                  (int.tryParse((r['lantai'] ?? '1').toString()) ??
+                                      1) ==
+                                  v)
+                              .toList();
+                          selectedRoom =
+                              nextRooms.isNotEmpty ? nextRooms.first : null;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
 
-                              // Update status kamar jika sudah selesai dibersihkan
-                              if (statusKebersihan.contains('Selesai')) {
+                  // Pilih Nomor Kamar dari DB
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedRoom?['id_kamar']?.toString(),
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Nomor Kamar *',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                    ),
+                    items: roomsForFloor.map((r) {
+                      final id = r['id_kamar']?.toString() ?? '';
+                      final no = (r['nomor_kamar'] ?? id).toString();
+                      final tipe = r['tipe_kamar'] is Map
+                          ? (r['tipe_kamar']['nama_tipe'] ?? '').toString()
+                          : '';
+                      return DropdownMenuItem(
+                        value: id,
+                        child: Text(
+                          tipe.isNotEmpty ? 'Kamar $no ($tipe)' : 'Kamar $no',
+                          style: const TextStyle(fontSize: 13),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        setSheetState(() {
+                          selectedRoom = roomsForFloor.firstWhere(
+                            (r) => r['id_kamar']?.toString() == v,
+                            orElse: () => roomsForFloor.first,
+                          );
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Status Kebersihan (2 opsi simpel)
+                  DropdownButtonFormField<String>(
+                    initialValue: statusKebersihan,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Status Kebersihan',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'Perlu Dibersihkan',
+                        child: Text('Perlu Dibersihkan',
+                            style: TextStyle(fontSize: 13)),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Selesai Dibersihkan',
+                        child: Text('Selesai Dibersihkan',
+                            style: TextStyle(fontSize: 13)),
+                      ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) {
+                        setSheetState(() => statusKebersihan = v);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: notesCtrl,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      labelText: 'Catatan Kebersihan',
+                      hintText: 'Catatan kondisi kebersihan kamar',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton.icon(
+                      onPressed: isSaving
+                          ? null
+                          : () async {
+                              if (selectedRoom == null) {
+                                _showActionSnackbar(
+                                    'Pilih kamar terlebih dahulu.');
+                                return;
+                              }
+                              setSheetState(() => isSaving = true);
+                              try {
+                                final svcKey = SupabaseConfig
+                                        .supabaseServiceRoleKey.isNotEmpty
+                                    ? SupabaseConfig.supabaseServiceRoleKey
+                                    : SupabaseConfig.activeApiKey;
+                                final hotelId = AuthService
+                                        .instance.currentUser?.managedHotelId ??
+                                    '1';
+                                final staffId =
+                                    AuthService.instance.currentUser?.id ??
+                                        'MT-2025-001';
+                                final idKamar =
+                                    selectedRoom!['id_kamar'].toString();
+                                final roomNo =
+                                    (selectedRoom!['nomor_kamar'] ?? idKamar)
+                                        .toString();
+
+                                final postResp = await http.post(
+                                  Uri.parse(
+                                      '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableLaporanKebersihan}'),
+                                  headers: {
+                                    'apikey': svcKey,
+                                    'Authorization': 'Bearer $svcKey',
+                                    'Content-Type': 'application/json',
+                                    'Prefer': 'return=minimal',
+                                  },
+                                  body: jsonEncode({
+                                    'id_kamar': idKamar,
+                                    'id_staf_petugas': staffId,
+                                    'status_kebersihan': statusKebersihan,
+                                    'catatan_kebersihan': notesCtrl.text.trim(),
+                                    'tgl_tugas':
+                                        DateTime.now().toIso8601String(),
+                                  }),
+                                );
+
+                                if (postResp.statusCode >= 400) {
+                                  throw Exception(
+                                      'HTTP ${postResp.statusCode}: ${postResp.body}');
+                                }
+
+                                // Update status kamar sesuai laporan
+                                final nextRoomStatus =
+                                    statusKebersihan.contains('Selesai')
+                                        ? 'Tersedia'
+                                        : 'Kotor';
                                 await http.patch(
                                   Uri.parse(
-                                      '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableKamar}?id_penginapan=eq.$hotelId&nomor_kamar=eq.$roomNo'),
+                                      '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableKamar}?id_penginapan=eq.$hotelId&id_kamar=eq.$idKamar'),
                                   headers: {
                                     'apikey': svcKey,
                                     'Authorization': 'Bearer $svcKey',
                                     'Content-Type': 'application/json',
                                   },
-                                  body: jsonEncode({'status_kamar': 'Tersedia'}),
+                                  body: jsonEncode(
+                                      {'status_kamar': nextRoomStatus}),
                                 );
-                              }
 
-                              if (!ctx.mounted) return;
-                              Navigator.pop(ctx);
-                              _showActionSnackbar(
-                                  'Laporan kebersihan Kamar $roomNo berhasil dikirim!');
-                              _loadData();
-                            } catch (e) {
-                              setSheetState(() => isSaving = false);
-                              _showActionSnackbar('Gagal mengirim laporan: $e');
-                            }
-                          },
+                                if (!ctx.mounted) return;
+                                Navigator.pop(ctx);
+                                _showActionSnackbar(
+                                    'Laporan kebersihan Kamar $roomNo berhasil dikirim!');
+                                _loadData();
+                              } catch (e) {
+                                setSheetState(() => isSaving = false);
+                                _showActionSnackbar(
+                                    'Gagal mengirim laporan: $e');
+                              }
+                            },
                     icon: isSaving
                         ? const SizedBox(
                             width: 16,
@@ -298,7 +448,8 @@ class _KebersihanTabState extends State<KebersihanTab> {
               ],
             ),
           ),
-        ),
+        );
+        },
       ),
     );
   }
@@ -314,27 +465,30 @@ class _KebersihanTabState extends State<KebersihanTab> {
     );
   }
 
-  List<CleaningTaskItem> get _filteredTasks {
+  List<CleaningTaskItem> get _allCombinedTasks {
     final store = HotelOperationsStore.instance;
-    final seenRooms = store.cleaningQueue.map((e) => e.roomNumber).toSet();
-    final allQueue = [
+    final seenRooms = {
+      ...store.cleaningQueue.map((e) => e.roomNumber),
+      ...store.cleanedHistory.map((e) => e.roomNumber),
+    };
+    return [
       ...store.cleaningQueue,
+      ...store.cleanedHistory,
       ..._dbCleaningTasks.where((d) => !seenRooms.contains(d.roomNumber)),
     ];
-    final allCleaned = store.cleanedHistory;
+  }
 
+  List<CleaningTaskItem> get _filteredTasks {
+    final all = _allCombinedTasks;
     List<CleaningTaskItem> combined = [];
     if (_selectedStatusFilter == 0) {
-      combined = [...allQueue, ...allCleaned];
+      combined = all;
     } else if (_selectedStatusFilter == 1) {
       // Perlu dibersihkan
-      combined = allQueue.where((t) => !t.isCleaning).toList();
+      combined = all.where((t) => !t.isCleaned).toList();
     } else if (_selectedStatusFilter == 2) {
-      // Sedang dibersihkan
-      combined = allQueue.where((t) => t.isCleaning).toList();
-    } else if (_selectedStatusFilter == 3) {
-      // Selesai siap huni
-      combined = allCleaned;
+      // Selesai dibersihkan
+      combined = all.where((t) => t.isCleaned).toList();
     }
 
     if (_selectedFloorIndex > 0) {
@@ -346,14 +500,10 @@ class _KebersihanTabState extends State<KebersihanTab> {
 
   @override
   Widget build(BuildContext context) {
-    final store = HotelOperationsStore.instance;
-    final queue = store.cleaningQueue;
-    final cleaned = store.cleanedHistory;
-
-    final openCount = queue.where((t) => !t.isCleaning).length;
-    final inProgressCount = queue.where((t) => t.isCleaning).length;
-    final doneCount = cleaned.length;
-    final totalCount = queue.length + cleaned.length;
+    final allTasks = _allCombinedTasks;
+    final openCount = allTasks.where((t) => !t.isCleaned).length;
+    final doneCount = allTasks.where((t) => t.isCleaned).length;
+    final totalCount = allTasks.length;
 
     final filteredList = _filteredTasks;
 
@@ -382,7 +532,7 @@ class _KebersihanTabState extends State<KebersihanTab> {
             ),
             const SizedBox(height: 12),
 
-            // Status Filter Bar
+            // Status Filter Bar (Semua, Perlu Bersih, Selesai Dibersihkan)
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -411,20 +561,11 @@ class _KebersihanTabState extends State<KebersihanTab> {
                   ),
                   Expanded(
                     child: _buildStatusFilterPill(
-                      dotColor: const Color(0xFF00C2FF),
-                      title: 'Proses',
-                      count: inProgressCount,
+                      dotColor: const Color(0xFF16A34A),
+                      title: 'Selesai',
+                      count: doneCount,
                       isSelected: _selectedStatusFilter == 2,
                       onTap: () => setState(() => _selectedStatusFilter = 2),
-                    ),
-                  ),
-                  Expanded(
-                    child: _buildStatusFilterPill(
-                      dotColor: const Color(0xFF16A34A),
-                      title: 'Siap Huni',
-                      count: doneCount,
-                      isSelected: _selectedStatusFilter == 3,
-                      onTap: () => setState(() => _selectedStatusFilter = 3),
                     ),
                   ),
                 ],

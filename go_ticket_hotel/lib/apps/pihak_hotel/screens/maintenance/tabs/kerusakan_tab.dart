@@ -16,7 +16,9 @@ class KerusakanTab extends StatefulWidget {
 }
 
 class _KerusakanTabState extends State<KerusakanTab> {
-  int _ticketFilterIndex = 0; // 0: Semua, 1: Terbuka, 2: Proses, 3: Selesai
+  int _ticketFilterIndex = 0; // 0: Semua, 1: Terbuka, 2: Selesai
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
 
   List<MaintenanceTicketModel> _tickets = [];
   bool _isLoading = true;
@@ -39,6 +41,7 @@ class _KerusakanTabState extends State<KerusakanTab> {
 
   @override
   void dispose() {
+    _searchCtrl.dispose();
     HotelOperationsStore.instance.removeListener(_onStoreChanged);
     super.dispose();
   }
@@ -74,33 +77,37 @@ class _KerusakanTabState extends State<KerusakanTab> {
     }
   }
 
-  void _showActionSnackbar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: const Color(0xFF00758F),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   List<MaintenanceTicketModel> get _filteredTickets {
-    switch (_ticketFilterIndex) {
-      case 1:
-        return _tickets.where((t) => t.status == MaintenanceStatus.open).toList();
-      case 2:
-        return _tickets.where((t) => t.status == MaintenanceStatus.inProgress).toList();
-      case 3:
-        return _tickets.where((t) => t.status == MaintenanceStatus.resolved || t.status == MaintenanceStatus.closed).toList();
-      default:
-        return _tickets;
+    Iterable<MaintenanceTicketModel> list = _tickets;
+    if (_ticketFilterIndex == 1) {
+      list = list.where((t) =>
+          t.status != MaintenanceStatus.resolved &&
+          t.status != MaintenanceStatus.closed);
+    } else if (_ticketFilterIndex == 2) {
+      list = list.where((t) =>
+          t.status == MaintenanceStatus.resolved ||
+          t.status == MaintenanceStatus.closed);
     }
+    if (_searchQuery.trim().isNotEmpty) {
+      final q = _searchQuery.trim().toLowerCase();
+      list = list.where((t) =>
+          t.title.toLowerCase().contains(q) ||
+          t.description.toLowerCase().contains(q) ||
+          (t.roomNumber ?? '').toLowerCase().contains(q));
+    }
+    return list.toList();
   }
 
-  int get _openCount => _tickets.where((t) => t.status == MaintenanceStatus.open).length;
-  int get _inProgressCount => _tickets.where((t) => t.status == MaintenanceStatus.inProgress).length;
-  int get _resolvedCount => _tickets.where((t) => t.status == MaintenanceStatus.resolved || t.status == MaintenanceStatus.closed).length;
+  int get _openCount => _tickets
+      .where((t) =>
+          t.status != MaintenanceStatus.resolved &&
+          t.status != MaintenanceStatus.closed)
+      .length;
+  int get _resolvedCount => _tickets
+      .where((t) =>
+          t.status == MaintenanceStatus.resolved ||
+          t.status == MaintenanceStatus.closed)
+      .length;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +116,7 @@ class _KerusakanTabState extends State<KerusakanTab> {
 
   Widget _buildKerusakanTab() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF00C2FF)));
+      return const Center(child: CircularProgressIndicator(color: Color(0xFF00758F)));
     }
 
     return RefreshIndicator(
@@ -120,55 +127,88 @@ class _KerusakanTabState extends State<KerusakanTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 3 Ringkasan Kotak (Dinamis dari DB)
+            // Search Bar sederhana
+            TextField(
+              controller: _searchCtrl,
+              onChanged: (v) => setState(() {
+                _searchQuery = v;
+                _currentPage = 1;
+              }),
+              decoration: InputDecoration(
+                hintText: 'Cari kamar, judul, atau deskripsi...',
+                hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
+                filled: true,
+                fillColor: Colors.white,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // 2 Ringkasan Kotak (Tanpa Proses)
             Row(
               children: [
                 Expanded(
                   child: _buildTicketSummaryBox(
                     icon: Icons.build_circle_outlined,
                     number: '$_openCount',
-                    label: 'Tiket Terbuka',
+                    label: 'Perlu Perbaikan',
                     badgeText: _openCount > 0 ? '$_openCount Aktif' : null,
                     badgeBg: const Color(0xFFFEE2E2),
                     badgeTextColor: const Color(0xFFDC2626),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildTicketSummaryBox(
-                    icon: Icons.hourglass_top_rounded,
-                    number: '$_inProgressCount',
-                    label: 'Proses',
-                    hasDot: _inProgressCount > 0,
-                  ),
-                ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _buildTicketSummaryBox(
                     icon: Icons.verified_outlined,
                     number: '$_resolvedCount',
-                    label: 'Selesai',
+                    label: 'Sudah Selesai',
                     badgeText: 'Total',
-                    badgeBg: const Color(0xFFBAF0FD),
+                    badgeBg: const Color(0xFFE0F4FB),
                     badgeTextColor: const Color(0xFF00758F),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
 
-            // Filter Pills (Dinamis label)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            // Filter Pills konsisten dengan Kebersihan
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEEF2F6),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Row(
                 children: [
-                  _buildTicketFilterPill(title: 'Semua (${_tickets.length})', index: 0),
-                  const SizedBox(width: 8),
-                  _buildTicketFilterPill(title: 'Terbuka ($_openCount)', index: 1),
-                  const SizedBox(width: 8),
-                  _buildTicketFilterPill(title: 'Proses ($_inProgressCount)', index: 2),
-                  const SizedBox(width: 8),
-                  _buildTicketFilterPill(title: 'Selesai ($_resolvedCount)', index: 3),
+                  Expanded(
+                    child: _buildTicketFilterPill(
+                      title: 'Semua (${_tickets.length})',
+                      index: 0,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildTicketFilterPill(
+                      title: 'Perlu Perbaikan ($_openCount)',
+                      index: 1,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildTicketFilterPill(
+                      title: 'Selesai ($_resolvedCount)',
+                      index: 2,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -216,7 +256,7 @@ class _KerusakanTabState extends State<KerusakanTab> {
 
             const SizedBox(height: 14),
 
-            // Tombol Lapor Kerusakan Baru
+            // Tombol Lapor Kerusakan Baru (warna konsisten dengan Kebersihan)
             SizedBox(
               width: double.infinity,
               height: 46,
@@ -226,9 +266,9 @@ class _KerusakanTabState extends State<KerusakanTab> {
                   onTicketCreated: _loadData,
                 ),
                 icon: const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 18),
-                label: const Text('+ Lapor Kerusakan Baru', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
+                label: const Text('Lapor Kerusakan Baru', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00C2FF),
+                  backgroundColor: const Color(0xFF00758F),
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                 ),
@@ -464,52 +504,37 @@ class _KerusakanTabState extends State<KerusakanTab> {
           ],
           const SizedBox(height: 12),
 
-          // Action buttons
+          // Action button (Langsung Sudah Selesai, tanpa Proses)
           if (!isDone)
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 40,
-                    child: OutlinedButton.icon(
-                      onPressed: () => _showActionSnackbar('Memperbarui status tiket #${t.id}...'),
-                      icon: const Icon(Icons.sync_rounded, size: 16, color: Color(0xFF00758F)),
-                      label: const Text('Update', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF00758F))),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFBAE6FD)),
-                        backgroundColor: const Color(0xFFF1F5FD),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      ),
-                    ),
-                  ),
+            SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  HotelOperationsStore.instance
+                      .updateDamageTicketStatus(t.id, MaintenanceStatus.resolved);
+                  try {
+                    await MaintenanceService.instance
+                        .updateTicketStatus(t.id, MaintenanceStatus.resolved);
+                  } catch (_) {}
+                  _loadData();
+                },
+                icon: const Icon(Icons.check_circle_outline,
+                    color: Colors.white, size: 16),
+                label: const Text(
+                  'Sudah Selesai',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 40,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        final newStatus = isOpen ? MaintenanceStatus.inProgress : MaintenanceStatus.resolved;
-                        HotelOperationsStore.instance.updateDamageTicketStatus(t.id, newStatus);
-                        try {
-                          await MaintenanceService.instance.updateTicketStatus(t.id, newStatus);
-                        } catch (_) {}
-                        _loadData();
-                      },
-                      icon: const Icon(Icons.check_circle_outline, color: Colors.white, size: 16),
-                      label: Text(
-                        isOpen ? 'Proses' : 'Selesaikan',
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00667C),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      ),
-                    ),
-                  ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00758F),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
                 ),
-              ],
+              ),
             )
           else if (t.resolutionNotes != null)
             Container(
