@@ -378,6 +378,14 @@ class _KebersihanTabState extends State<KebersihanTab> {
                                     (selectedRoom!['nomor_kamar'] ?? idKamar)
                                         .toString();
 
+                                final now = DateTime.now();
+                                final isDone =
+                                    statusKebersihan.contains('Selesai');
+                                final tglStr =
+                                    '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+                                final timeStr =
+                                    '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:00';
+
                                 final postResp = await http.post(
                                   Uri.parse(
                                       '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableLaporanKebersihan}'),
@@ -390,10 +398,15 @@ class _KebersihanTabState extends State<KebersihanTab> {
                                   body: jsonEncode({
                                     'id_kamar': idKamar,
                                     'id_staf_petugas': staffId,
+                                    'tgl_tugas': tglStr,
+                                    'waktu_mulai': timeStr,
+                                    'waktu_selesai': isDone ? timeStr : null,
+                                    'checklist_linen': isDone,
+                                    'checklist_sanitasi': isDone,
+                                    'checklist_kamar_mandi': isDone,
+                                    'checklist_minibar': isDone,
+                                    'checklist_elektronik': isDone,
                                     'status_kebersihan': statusKebersihan,
-                                    'catatan_kebersihan': notesCtrl.text.trim(),
-                                    'tgl_tugas':
-                                        DateTime.now().toIso8601String(),
                                   }),
                                 );
 
