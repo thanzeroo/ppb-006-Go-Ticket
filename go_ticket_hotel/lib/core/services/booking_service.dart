@@ -205,17 +205,23 @@ class BookingService {
     if (sb.isReady) {
       try {
         final hId = int.tryParse(hotelId) ?? 1;
-        var q = sb.table(SupabaseConfig.tableBooking)?.select('*').eq('id_penginapan', hId);
+        var q = sb
+            .table(SupabaseConfig.tableBooking)
+            ?.select('*, users(nama_lengkap, no_telepon), tipe_kamar(nama_tipe), eticket(*), pembayaran(*)')
+            .eq('id_penginapan', hId);
 
         if (status != null && q != null) {
-          final statusMap = {
-            BookingStatus.confirmed: 'confirmed',
-            BookingStatus.checkedIn: 'checked_in',
-            BookingStatus.checkedOut: 'completed',
-            BookingStatus.cancelled: 'cancelled',
-            BookingStatus.pendingPayment: 'pending',
-          };
-          q = q.eq('status_booking', statusMap[status] ?? status.apiValue);
+          if (status == BookingStatus.checkedOut) {
+            q = q.inFilter('status_booking', ['completed', 'checked_out']);
+          } else {
+            final statusMap = {
+              BookingStatus.confirmed: 'confirmed',
+              BookingStatus.checkedIn: 'checked_in',
+              BookingStatus.cancelled: 'cancelled',
+              BookingStatus.pendingPayment: 'pending',
+            };
+            q = q.eq('status_booking', statusMap[status] ?? status.apiValue);
+          }
         }
 
         final res = await q?.order('tgl_checkin', ascending: true);

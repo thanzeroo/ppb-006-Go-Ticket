@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_ticket_hotel/core/widgets/app_pagination_bar.dart';
 import '../widgets/lapor_kerusakan_sheet.dart';
 import '../../../../../core/models/maintenance_ticket_model.dart';
+import '../../../../../core/services/auth_service.dart';
 import '../../../../../core/services/maintenance_service.dart';
 import '../../../services/hotel_image_upload_service.dart';
 import '../../../services/hotel_operations_store.dart';
@@ -50,7 +51,9 @@ class _KerusakanTabState extends State<KerusakanTab> {
     setState(() => _isLoading = true);
     try {
       final storeTickets = HotelOperationsStore.instance.damageTickets;
-      final serverData = await MaintenanceService.instance.getTickets();
+      final serverData = await MaintenanceService.instance.getTickets(
+        hotelId: AuthService.instance.currentUser?.managedHotelId,
+      );
       final filteredServer =
           serverData.where((t) => t.category != TicketCategory.cleaning).toList();
 

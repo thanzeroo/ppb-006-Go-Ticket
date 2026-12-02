@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_ticket_hotel/core/widgets/terms_and_policy_screen.dart';
 import '../../../../../core/models/maintenance_ticket_model.dart';
+import '../../../../../core/services/auth_service.dart';
 import '../../../../../core/services/maintenance_service.dart';
 
 /// Tab 1: Dashboard Operasional Maintenance & Housekeeping
@@ -39,7 +40,9 @@ class _MaintenanceOverviewTabState extends State<MaintenanceOverviewTab> {
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
     try {
-      final tickets = await MaintenanceService.instance.getTickets();
+      final tickets = await MaintenanceService.instance.getTickets(
+        hotelId: AuthService.instance.currentUser?.managedHotelId,
+      );
       if (mounted) {
         setState(() {
           _tickets = tickets;

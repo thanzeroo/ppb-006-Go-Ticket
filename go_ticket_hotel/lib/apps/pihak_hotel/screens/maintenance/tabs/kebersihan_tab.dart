@@ -56,7 +56,10 @@ class _KebersihanTabState extends State<KebersihanTab> {
           : SupabaseConfig.activeApiKey;
 
       final results = await Future.wait([
-        MaintenanceService.instance.getTickets(category: TicketCategory.cleaning),
+        MaintenanceService.instance.getTickets(
+          hotelId: hotelId,
+          category: TicketCategory.cleaning,
+        ),
         http.get(
           Uri.parse(
               '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableKamar}?id_penginapan=eq.$hotelId&select=*,tipe_kamar(nama_tipe)&order=nomor_kamar.asc'),

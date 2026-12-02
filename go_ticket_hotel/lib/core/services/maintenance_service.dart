@@ -15,7 +15,7 @@ class MaintenanceService {
   MaintenanceService._();
   static final MaintenanceService instance = MaintenanceService._();
 
-  /// Mengambil daftar tiket maintenance
+  /// Mengambil daftar tiket maintenance (terfilter per hotel via relasi kamar)
   Future<List<MaintenanceTicketModel>> getTickets({
     String? hotelId,
     String? category,
@@ -25,40 +25,71 @@ class MaintenanceService {
         ? SupabaseConfig.supabaseServiceRoleKey
         : SupabaseConfig.activeApiKey;
 
+    final effectiveHotelId =
+        (hotelId != null && hotelId.isNotEmpty) ? hotelId : AuthService.instance.currentUser?.managedHotelId;
+    final parsedHotelId =
+        effectiveHotelId != null ? int.tryParse(effectiveHotelId) : null;
+
     final List<MaintenanceTicketModel> results = [];
 
-    // 1. Ambil dari laporan_kerusakan via Service Role REST API
-    try {
-      final uri = Uri.parse(
-          '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableLaporanKerusakan}?select=*&order=tgl_lapor.desc');
-      final resp = await http.get(uri, headers: {
-        'apikey': serviceKey,
-        'Authorization': 'Bearer $serviceKey',
-      });
-      if (resp.statusCode == 200) {
-        final list = jsonDecode(resp.body) as List<dynamic>;
-        results.addAll(list.map((t) =>
-            MaintenanceTicketModel.fromJson(Map<String, dynamic>.from(t))));
+    // Helper untuk inject room_number & hotel_id dari relasi kamar
+    Map<String, dynamic> normalizeRow(Map<String, dynamic> raw) {
+      final m = Map<String, dynamic>.from(raw);
+      final k = m['kamar'];
+      if (k is Map) {
+        if (k['id_penginapan'] != null) {
+          m['hotel_id'] = k['id_penginapan'].toString();
+        }
+        if (k['nomor_kamar'] != null) {
+          final lt = k['lantai'] != null ? ' (Lt. ${k['lantai']})' : '';
+          m['room_number'] = 'Kamar ${k['nomor_kamar']}$lt';
+        }
       }
-    } catch (e) {
-      debugPrint('⚠️ [MaintenanceService] get laporan_kerusakan error: $e');
+      return m;
+    }
+
+    // 1. Ambil dari laporan_kerusakan via Service Role REST API
+    if (category == null || category != TicketCategory.cleaning) {
+      try {
+        final filter = parsedHotelId != null
+            ? 'select=*,kamar!inner(id_penginapan,nomor_kamar,lantai)&kamar.id_penginapan=eq.$parsedHotelId&order=tgl_lapor.desc'
+            : 'select=*,kamar(id_penginapan,nomor_kamar,lantai)&order=tgl_lapor.desc';
+        final uri = Uri.parse(
+            '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableLaporanKerusakan}?$filter');
+        final resp = await http.get(uri, headers: {
+          'apikey': serviceKey,
+          'Authorization': 'Bearer $serviceKey',
+        });
+        if (resp.statusCode == 200) {
+          final list = jsonDecode(resp.body) as List<dynamic>;
+          results.addAll(list.map((t) =>
+              MaintenanceTicketModel.fromJson(normalizeRow(Map<String, dynamic>.from(t)))));
+        }
+      } catch (e) {
+        debugPrint('⚠️ [MaintenanceService] get laporan_kerusakan error: $e');
+      }
     }
 
     // 2. Ambil dari laporan_kebersihan via Service Role REST API
-    try {
-      final uri = Uri.parse(
-          '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableLaporanKebersihan}?select=*&order=tgl_tugas.desc');
-      final resp = await http.get(uri, headers: {
-        'apikey': serviceKey,
-        'Authorization': 'Bearer $serviceKey',
-      });
-      if (resp.statusCode == 200) {
-        final list = jsonDecode(resp.body) as List<dynamic>;
-        results.addAll(list.map((t) =>
-            MaintenanceTicketModel.fromJson(Map<String, dynamic>.from(t))));
+    if (category == null || category == TicketCategory.cleaning) {
+      try {
+        final filter = parsedHotelId != null
+            ? 'select=*,kamar!inner(id_penginapan,nomor_kamar,lantai)&kamar.id_penginapan=eq.$parsedHotelId&order=tgl_tugas.desc'
+            : 'select=*,kamar(id_penginapan,nomor_kamar,lantai)&order=tgl_tugas.desc';
+        final uri = Uri.parse(
+            '${SupabaseConfig.supabaseUrl}/rest/v1/${SupabaseConfig.tableLaporanKebersihan}?$filter');
+        final resp = await http.get(uri, headers: {
+          'apikey': serviceKey,
+          'Authorization': 'Bearer $serviceKey',
+        });
+        if (resp.statusCode == 200) {
+          final list = jsonDecode(resp.body) as List<dynamic>;
+          results.addAll(list.map((t) =>
+              MaintenanceTicketModel.fromJson(normalizeRow(Map<String, dynamic>.from(t)))));
+        }
+      } catch (e) {
+        debugPrint('⚠️ [MaintenanceService] get laporan_kebersihan error: $e');
       }
-    } catch (e) {
-      debugPrint('⚠️ [MaintenanceService] get laporan_kebersihan error: $e');
     }
 
     return results;
